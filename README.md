@@ -6,6 +6,8 @@ Version 1.0.0, December 29, 2026.
 
 **Sole responsible author** omoriray
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25741736.svg)](https://doi.org/10.5281/zenodo.25741736)
+
 [Preprint](paper/main.pdf) | [Submission](paper/tlms-submission.pdf) | [Source](paper/main.tex) | [Certificates](scripts/verify_certificates.py)
 
 ## Results
