@@ -747,8 +747,9 @@ make the final assertions effective.
 For the 24 fundamental discriminants in
 $[-71,-3]$, the program \texttt{scripts/verify\_certificates.py}
 isolates the integer coefficients of $H_D$ by outward-rounded
-Fourier intervals. It checks reduced numerators and ordinary traces,
-then computes the following matching sizes without a prime threshold.
+Fourier intervals. It checks reduced numerators and computes traces
+at all tested prime divisors with good nonelliptic reduction.
+The maximum matching sizes without a lower prime threshold are
 \[
  \begin{array}{c|rrrrr}
  \alpha & 1/2 & 5/6 & 13/7 & 1000 & 44\\ \hline
@@ -760,7 +761,7 @@ The first row uses primes up to $200000$ and the prime $6014641$.
 After removing these factors the residual integers are pairwise
 coprime for each center. Each nonunit residual therefore contributes
 one private neighbor for matching purposes. Vertex covers of the
-same sizes certify optimality in the compressed graphs. The missing
+same sizes certify optimality in both rows. The missing
 match at $1/2$ is forced by $H_{-3}(T)=T$.
 
 Among twelve ramified discs tested, the disc of $5$ at $13$ for
@@ -768,7 +769,9 @@ $D=-39$ illustrates why multiplicity matters. The coefficients of
 $H_{-39}(5+T)$ in ascending order have valuations $2,2,1,1,0$.
 Its Newton polygon has one slope $-1/2$ of length four. Thus all
 four roots lie in the disc, yet none reaches depth $\log 13$.
-The program also tests commutator divisibility in sample orders,
+At $13$ the program enumerates quaternion directions, finding two
+for $D=-39$. At other primes each tested disc has two roots.
+The program also checks order closure, commutator divisibility,
 the cutoff inequalities and deliberately altered inputs.
 
 \begin{thebibliography}{99}
@@ -825,12 +828,14 @@ $S$-units}, Compos. Math. \textbf{160} (2024), 732--770.
 omoriray, \emph{Uniform $p$-adic Separation of Singular Moduli,
 Truncated Orbit Averages, and Lower Bounds for Primes with
 Prescribed CM in Reduction}, preprint v4.1.0, 2026,
+commit \texttt{247830d},
 \href{https://doi.org/10.5281/zenodo.25656611}{concept DOI 10.5281/zenodo.25656611}.
 
 \bibitem{avg}
 omoriray, \emph{Pointwise $p$-adic Approximation of Singular Moduli
 via $G$-Functions, Full Orbit Averages, and Sharp Thresholds for
 Transcendental Local Centers}, preprint v4.1.0, 2026,
+commit \texttt{f1d86cf},
 \href{https://doi.org/10.5281/zenodo.25683084}{concept DOI 10.5281/zenodo.25683084}.
 
 \bibitem{Ser}

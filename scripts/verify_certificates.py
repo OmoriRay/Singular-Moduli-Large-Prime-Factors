@@ -1,9 +1,11 @@
 """Finite certificates using outward-rounded integer intervals."""
+from collections import Counter
 from fractions import Fraction as F
 from itertools import product
-from math import gcd, isqrt
+from math import factorial, gcd, isqrt
 
-checks = mutations = 0
+checks = 0
+mutations = Counter()
 
 
 def check(condition, reason):
@@ -13,12 +15,11 @@ def check(condition, reason):
     checks += 1
 
 
-def reject(test, *args):
-    global mutations
+def reject(category, test, *args):
     try:
         test(*args)
     except AssertionError:
-        mutations += 1
+        mutations[category] += 1
     else:
         raise AssertionError(f"mutation survived: {test.__name__}")
 
@@ -50,8 +51,11 @@ def integer(n):
 
 def atan_inv(n):
     t = integer(0)
-    for k in range(100):
+    terms = 100
+    for k in range(terms):
         t += integer((-1)**k) / ((2*k+1)*n**(2*k+1))
+    power = 2*terms+1
+    check(n > 1 and terms % 2 == 0 and S < power*n**power, "atan remainder")
     return t + I(0, 1)  # alternating remainder
 
 
@@ -73,10 +77,13 @@ def add(z, w):
 def exponential(z):
     check(sum(max(abs(x.lo), abs(x.hi)) for x in z) < S, "Taylor domain")
     v = ONE
-    for n in range(96, 0, -1):
+    degree = 96
+    for n in range(degree, 0, -1):
         a, b = mul(v, z)
         v = add(ONE, (a/n, b/n))
-    v = add(v, (I(-1, 1),)*2)  # 2/97! < 1/S
+    # Successive omitted terms have ratio at most 1/(degree+2).
+    check(2*S < factorial(degree+1), "exponential remainder")
+    v = add(v, (I(-1, 1),)*2)
     for _ in range(6):
         v = mul(v, v)
     return v
@@ -100,6 +107,13 @@ def series():
 
 J = series()
 
+# Sum d^3 r^d/(1-r^d) using 1-r^d >= 1-r. The Euler product
+# is bounded below by 1-sum r^n by induction on partial products.
+r = F(1, 10)
+e4 = 1 + 240*r*(1+4*r+r*r)/(1-r)**5
+euler = 1 - r/(1-r)
+check(euler > 0 and e4**3/euler**24 < 3350000 < 10**10, "qj majorant")
+
 
 def singular(N, A, B):
     t = isqrt(N*S*S)
@@ -110,7 +124,9 @@ def singular(N, A, B):
     for a in reversed(J):
         value = add(mul(value, q), (integer(a), integer(0)))
     # |qj| < 10^10 on |q|=1/10, |q|<1/200 at reduced forms.
-    tail = 1 + 2*10**10*S//20**121
+    check(200**2*sum(max(x.lo**2, x.hi**2) for x in q) < S*S, "q radius")
+    tail = 1 + 2*10**10*S//20**len(J)
+    check(19*20**len(J)*tail >= 20*10**10*S, "Fourier remainder")
     return mul(inv, add(value, (I(-tail, tail),)*2))
 
 
@@ -202,7 +218,21 @@ def matching(graph):
     return owner
 
 
-CENTERS = [(1, 2), (5, 6), (13, 7), (1000, 1)]
+def maximum_size(graph):
+    owner = matching(graph)
+    # Cover by unreached left vertices and reached right vertices.
+    left = set(graph)-set(owner.values())
+    while True:
+        right = {p for D in left for p in graph[D]}
+        reach = {D for p, D in owner.items() if p in right}
+        if reach <= left:
+            break
+        left |= reach
+    check(len(graph)-len(left)+len(right) == len(owner), "vertex cover")
+    return len(owner)
+
+
+CENTERS = [(1, 2), (5, 6), (13, 7), (1000, 1), (44, 1)]
 
 
 def good(a, b, p):
@@ -240,20 +270,22 @@ def graph_tests(polys, primes, a, b):
         for p in graph[D]:
             while value % p == 0:
                 value //= p
-            if p > 200000 or not good(a, b, p):
+            if not good(a, b, p):
                 continue
             t = trace(a, b, p)
             if not t:
                 continue
             v = isqrt((4*p-t*t)//(-D))
             ordinary(D, p, t, v)
-            reject(ordinary, -D, p, t, v)
+            reject("ordinary index", ordinary, -D, p, t, v)
+            if p == extra:
+                check((D, t, v) == (-15, 3698, 832), "extra prime trace")
             check(owners.setdefault(p, D) == D, "two ordinary owners")
         residual[D] = value
     check(len(set(owners.values())) >= 2, "distinct ordinary CM fields")
-    explicit = matching(graph)
-    if (a, b) in [(5, 6), (44, 1)]:
-        check(len(explicit) == len(polys), "explicit saturation")
+    if (a, b) == (5, 6):
+        check(extra in owners, "extra ordinary prime")
+    explicit = maximum_size(graph)
     # All remaining prime vertices are private leaves. Collapse each
     # nonempty group to the symbol for its least prime divisor.
     for D, u in residual.items():
@@ -261,19 +293,10 @@ def graph_tests(polys, primes, a, b):
               "private residual primes")
         if u > 1:
             graph[D].append(("least", u))
-    owner = matching(graph)
-    # A vertex cover of equal size certifies optimality after compression.
-    left = set(graph)-set(owner.values())
-    while True:
-        right = {p for D in left for p in graph[D]}
-        reach = {D for p, D in owner.items() if p in right}
-        if reach <= left:
-            break
-        left |= reach
-    check(len(graph)-len(left)+len(right) == len(owner), "vertex cover")
-    check(len(owner) == len(polys) - (a == 1 and b == 2), "full graph size")
+    full = maximum_size(graph)
     print(f"j={a}/{b}: {len(owners)} ordinary primes, "
-          f"{len(explicit)} explicit, full maximum {len(owner)}/{len(polys)}")
+          f"{explicit} explicit, full maximum {full}/{len(polys)}")
+    return explicit, full
 
 
 def determinant(M):
@@ -292,9 +315,27 @@ def quaternion(p, d, r):
     # Basis 1,w,u,wu. Check the presentation and trace discriminant.
     check(d % 4 == 3 and (r*r+p) % d == 0 and
           pow(-d, (p-1)//2, p) == p-1, "order parameters")
-    s, t = (d+1)//4, (r*r+p)//d
-    gram = [[2, 1, 0, r], [1, 1-2*s, r, r],
-            [0, r, -2*t, -t], [r, r, -t, r*r-2*s*t]]
+
+    def multiply(x, y):
+        # Ambient coordinates on 1,i,j,ij.
+        a, b, c, e = x
+        A, B, C, E = y
+        return (a*A-d*b*B-p*c*C-d*p*e*E, a*B+b*A+p*(c*E-e*C),
+                a*C+c*A+d*(e*B-b*E), a*E+e*A+b*C-c*B)
+
+    w = (F(1, 2), F(1, 2), 0, 0)
+    u = (0, F(-r, d), 0, F(-1, d))
+    basis = [(1, 0, 0, 0), w, u, multiply(w, u)]
+    gram = []
+    for x in basis:
+        row = []
+        for y in basis:
+            a, b, c, e = multiply(x, y)
+            # Invert the basis change to 1,w,u,wu.
+            coords = (a-b+r*e-r*c, 2*(b-r*e), -d*e-c, 2*c)
+            check(all(z.denominator == 1 for z in coords), "order closure")
+            row.append(2*a)
+        gram.append(row)
     check(abs(determinant(gram)) == p*p, "maximal order discriminant")
 
     def pure(x):
@@ -323,9 +364,10 @@ def quaternion(p, d, r):
                       Q(x)*Q(y)*d**4-dot(pure(x), pure(y))**2, "norm identity")
                 if n:
                     divisible(n, p, 2*m-1)
+                    reject("corrupt norm", divisible, n+p**(2*m-2), p, 2*m-1)
                     if n % p**(2*m):
                         tight = True
-                        reject(divisible, n, p, 2*m)
+                        reject("sharp exponent", divisible, n, p, 2*m)
         check(tight, "sharp exponent")
 
     def directions(N):
@@ -352,6 +394,7 @@ def multiplicity(roots, directions):
 
 def ramified(polys, primes, at13):
     cases = 0
+    four_root = []
     for D, H in polys.items():
         for p in primes:
             if p > -D:
@@ -369,14 +412,16 @@ def ramified(polys, primes, at13):
                 check(m % 2 == 0 and shift[0] % p**(m//2+1) != 0 and
                       all(c % p**((m-i+1)//2) == 0
                           for i, c in enumerate(shift[:m])), "slope -1/2")
-                # A two-root disc suffices by itself. For the four-root
-                # disc enumerate the directions in the unique order type.
-                n = len(at13(-D)) if p == 13 else 1
-                multiplicity(m, n)
-                if m > 2:
-                    check((D, p, j, n) == (-39, 13, 5, 2), "four-root disc")
-                    reject(multiplicity, m, 1)
+                if p != 13:
+                    check(m == 2, "two-root disc")
+                else:
+                    n = len(at13(-D))
+                    multiplicity(m, n)
+                    if m > 2:
+                        four_root.append((D, j, m, n))
+                        reject("missing direction", multiplicity, m, n-1)
                 cases += 1
+    check(four_root == [(-39, 5, 4, 2)], "four-root disc")
     check(cases == 12, "ramified coverage")
     print(f"{cases} nonelliptic ramified discs, including four roots at p=13")
 
@@ -396,14 +441,15 @@ def main():
           {1, 2, 3, 4, 5, 7}, "class numbers")
     check(polys[-3] == [1, 0] and polys[-4] == [1, -1728] and
           polys[-15] == [1, 191025, -121287375], "known values")
-    reject(certify_value, polys[-15], 1, 2, 2*numerator(polys[-15], 1, 2))
-    reject(trace, 13, 7, 7)
-    reject(trace, 5, 6, 5)
-    reject(trace, 1000, 1, 13)
-    check(not matching({}) and not matching({1: []}), "empty graphs")
+    reject("numerator", certify_value, polys[-15], 1, 2, 2*numerator(polys[-15], 1, 2))
+    reject("reduction", trace, 13, 7, 7)
+    reject("reduction", trace, 5, 6, 5)
+    reject("reduction", trace, 1000, 1, 13)
+    check(not maximum_size({}) and not maximum_size({1: []}), "empty graphs")
     primes = list(primes_to(200000))
-    for a, b in CENTERS+[(44, 1)]:
-        graph_tests(polys, primes, a, b)
+    sizes = [graph_tests(polys, primes, a, b) for a, b in CENTERS]
+    check([x for x, _ in sizes] == [14, 24, 17, 21, 24], "tested-prime maxima")
+    check([y for _, y in sizes] == [23, 24, 24, 24, 24], "full maxima")
     for p, d, r in [(5, 3, 1), (7, 11, 2), (11, 3, 1)]:
         quaternion(p, d, r)
     ramified(polys, primes, quaternion(13, 7, 1))
@@ -412,8 +458,9 @@ def main():
         check(feasible(t) == (1 < t < F(4, 3)), "cutoff window")
     balance(F(6, 5))
     for t in [F(1), F(4, 3), F(5, 4)]:
-        reject(balance, t)
-    print(f"PASS: {checks} assertions, {mutations} mutations rejected")
+        reject("balance", balance, t)
+    print("Rejected: " + ", ".join(f"{k}={v}" for k, v in mutations.items()))
+    print(f"PASS: {checks} assertions, {mutations.total()} mutations rejected")
 
 
 if __name__ == "__main__":
