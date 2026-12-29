@@ -3,7 +3,7 @@ message: "Please cite this preprint using the author and version below."
 title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
 authors:
   - family-names: "omoriray"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-29"
 keywords:
   - "singular moduli"
@@ -17,7 +17,7 @@ keywords:
   - "MSC 2020 11N05"
   - "MSC 2020 11R52"
   - "MSC 2020 05C70"
-abstract: "Fix a rational number alpha that is not a singular modulus. For every fixed C > 0, all but o(X) negative fundamental discriminants D with X < |D| <= 2X admit distinct primes above C X log X dividing the respective reduced numerators of H_D(alpha). We estimate the matching defect by counting supersingular directions and control ordinary primes at the endpoint using Frobenius on torsion lines and effective Sato-Tate. The results are unconditional and ineffective."
+abstract: "Fix a rational number alpha that is not a singular modulus. For any Y = o(X (log X)^(8/5) (log log X)^(6/5)), all but o(X) negative fundamental discriminants in X < |D| <= 2X admit distinct prime divisors above Y of the reduced numerators of H_D(alpha). A single injection on a set of relative density one gives primes whose ratios to |D| (log |D|)^(8/5) log log |D| tend to infinity. The proof uses local quaternion lattices, abelian extensions of torsion line fields, effective Sato-Tate estimates and summable collision bounds. The results are unconditional and ineffective."
 preferred-citation:
   type: unpublished
   title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
@@ -25,4 +25,4 @@ preferred-citation:
     - family-names: "omoriray"
   year: 2026
   month: 12
-  notes: "Preprint v1.0.0, December 29, 2026."
+  notes: "Preprint v2.0.0, December 29, 2026."

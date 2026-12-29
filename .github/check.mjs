@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Distinct Large Prime Divisors of Hilbert Class Polynomial Values';
-const version = '1.0.0';
+const version = '2.0.0';
 const date = 'December 29, 2026';
 const isoDate = '2026-12-29';
 const author = 'omoriray';
@@ -58,10 +58,11 @@ function checkPaper(path) {
   assert.deepEqual(refs.filter(k => !labels.includes(k)), [], 'Undefined references in ' + path);
   assert.deepEqual(cites.filter(k => !keys.includes(k)), [], 'Missing citations in ' + path);
   assert.deepEqual(keys.filter(k => !cites.includes(k)), [], 'Uncited entries in ' + path);
-  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 3);
-  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C']);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 4);
+  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D']);
   for (const label of ['assignment', 'aggregate', 'defect', 'ordinary', 'layers', 'comm',
-    'budget', 'moment', 'weight', 'balance', 'lines', 'different', 'split', 'ordinarycount']) {
+    'forms', 'branch', 'filtration', 'load', 'two', 'budget', 'moment', 'weight', 'balance',
+    'lines', 'different', 'split', 'sieve', 'angles', 'ordinarycount', 'chance', 'global']) {
     assert(labels.includes(label), 'Missing result ' + label + ' in ' + path);
   }
   for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall']) {
@@ -70,9 +71,15 @@ function checkPaper(path) {
   assert.match(tex, /\\subjclass\[2020\]\{Primary 11G15,/);
   assert.match(tex, /\\keywords\{Singular moduli, Hilbert class polynomials,/);
   assert.match(tex, /\\subsection\{Software Verification\}[\s\S]*\\texttt\{scripts\/verify\\_certificates\.py\}/);
-  assert.match(tex, /X\^\{9\/10\}\(\\log X\)\^\{1\/3\}/);
+  const body = tex.slice(tex.indexOf('\\section{Size of the numerator'), tex.indexOf('\\begin{thebibliography}'));
+  assert(body.includes('\\label{budget}') && body.includes('\\label{chance}'));
+  assert.doesNotMatch(body, /\\cite(?:\[[^\]]*\])?\{[^}]*(?:sep|avg)\b/);
+  assert.match(tex, /X\^\{9\/10\}L\^\\eps/);
   assert.match(tex, /p\^\{2m-1\}\\mid\\nrd\[x,y\]/);
-  assert.match(tex, /Y=CX\\log X/);
+  assert.match(tex, /X\/L\^\{1-\\eps\}\+\\pi\(Y\)/);
+  assert.match(tex, /H\(X\)=XL\^\{8\/5\}J\^\{6\/5\}/);
+  assert.match(tex, /Y=XL\^\{8\/5\}J/);
+  assert.match(tex, /V=U\^\{3\/8\}J\^\{-1\/4\}/);
   assert.match(tex, /\\usepackage\[[^\]]*\bhypertexnames=false\b[^\]]*\]\{hyperref\}/);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
@@ -134,6 +141,7 @@ assert(readme[2].includes('https://doi.org/10.5281/zenodo.25683084'));
 assert(readme.some(line => line.includes('OpenAI Codex')));
 assert.equal(readme[4], 'Version ' + version + ', ' + date + '.');
 assert.equal(readme[6], '**Sole responsible author** ' + author);
+assert(readme[8].includes('https://doi.org/10.5281/zenodo.25741736'));
 const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
 assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
 assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);

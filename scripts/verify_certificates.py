@@ -405,9 +405,13 @@ def ramified(polys, primes, at13):
                 if j in (0, 1728 % p) or evaluate(H, j) % p:
                     continue
                 # Coefficients of H(j+T), in ascending order.
-                shift = [0]
+                shift = []
                 for a in H:
                     shift = [x*j+y for x, y in zip(shift+[0], [a]+shift)]
+                if (D, p, j) == (-39, 13, 5):
+                    for c, v in zip(shift, [2, 2, 1, 1, 0], strict=True):
+                        check(c % p**v == 0 and c % p**(v+1) != 0,
+                              "H_-39(5+T) coefficient valuation")
                 m = next(i for i, c in enumerate(shift) if c % p)
                 check(m % 2 == 0 and shift[0] % p**(m//2+1) != 0 and
                       all(c % p**((m-i+1)//2) == 0
@@ -435,6 +439,120 @@ def balance(t):
     check(feasible(t) and 3*t/4 == F(3, 2)-t/2 == F(9, 10), "balance")
 
 
+def stabilizer_sizes(order, index, kernel, units, fibers):
+    check(order == index * fibers.total(), "line-pair index")
+    check(set(fibers) == units, "ratio surjectivity")
+    check(set(fibers.values()) == {kernel}, "ratio kernel and cosets")
+
+
+def ratio_values(q, ratios):
+    for (a, c), x in ratios.items():
+        check(x * c % q == a % q, "diagonal ratio")
+        if a == c:
+            check(x == 1 % q, "scalar kernel")
+
+
+def ratio_products(q, ratios):
+    # Upper triangular products multiply diagonals independently of the shear.
+    for (a, c), x in ratios.items():
+        for (u, w), y in ratios.items():
+            check(ratios[a*u % q, c*w % q] == x*y % q, "ratio product")
+
+
+def torsion_tests():
+    cases = 0
+    for q in range(1, 25):
+        units = {a for a in range(q) if gcd(a, q) == 1}
+        ratios = {(a, c): a*pow(c, -1, q) % q for a, c in product(units, repeat=2)}
+        ratio_values(q, ratios)
+        if q > 2:
+            reject("first projection", ratio_values, q, {(a, c): a for a, c in ratios})
+        ratio_products(q, ratios)
+        reject("ratio product", ratio_products, q, {**ratios, (1 % q, 1 % q): q})
+        psi = q
+        for p in primes_to(q):
+            if q % p == 0:
+                psi = psi // p * (p+1)
+        # Enumerate invertible matrices and retain those fixing the first line.
+        order = 0
+        triangular = []
+        for a, b, lower, c in product(range(q), repeat=4):
+            if gcd(a*c-b*lower, q) == 1:
+                order += 1
+                if lower == 0:
+                    triangular.append((a, b, c))
+        for d in range(1, q+1):
+            if q % d:
+                continue
+            fibers = Counter(ratios[a, c] for a, b, c in triangular if b % d == 0)
+            kernel = len(units) * (q//d)
+            stabilizer_sizes(order, psi*d, kernel, units, fibers)
+            reject("line index", stabilizer_sizes, order, psi*d+1, kernel, units, fibers)
+            reject("ratio kernel", stabilizer_sizes, order, psi*d, kernel+1, units, fibers)
+            cases += 1
+    check(cases == 84, "stabilizer coverage")
+    print(f"{cases} line-pair stabilizers through modulus 24")
+
+
+def polynomial_product(a, b):
+    result = [0]*(len(a)+len(b)-1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            result[i+j] += x*y
+    return result
+
+
+def fourth_power(m, coeffs, basis):
+    check(len(coeffs) == 4*m+1 and all(c >= 0 for c in coeffs), "positive expansion")
+    check(coeffs[0] == m+1, "Sato-Tate integral")
+    check(sum((j+1)*c for j, c in enumerate(coeffs)) == (m+1)**4, "endpoint value")
+    square = polynomial_product(basis[m], basis[m])
+    rhs = [0]*len(coeffs)
+    for j, c in enumerate(coeffs):
+        for i, v in enumerate(basis[j]):
+            rhs[i] += c*v
+    check(rhs == polynomial_product(square, square), "monomial identity")
+
+
+def chebyshev_tests():
+    # Polynomials in t = 2 cos(theta), ascending powers, via the recurrence.
+    basis = [[1], [0, 1]]
+    for _ in range(2, 49):
+        row = [0] + basis[-1]
+        for i, c in enumerate(basis[-2]):
+            row[i] -= c
+        basis.append(row)
+    for m in range(13):
+        coeffs = [0]*(4*m+1)
+        for a, b in product(range(0, 2*m+1, 2), repeat=2):
+            for j in range(abs(a-b), a+b+1, 2):
+                coeffs[j] += 1
+        fourth_power(m, coeffs, basis)
+        for j in range(len(coeffs)):
+            altered = coeffs.copy()
+            altered[j] += 1
+            reject("fourth power", fourth_power, m, altered, basis)
+        if m:
+            # Preserve the constant and endpoint value while changing the polynomial.
+            altered = coeffs.copy()
+            altered[1] += 3
+            altered[2] -= 2
+            reject("monomial identity", fourth_power, m, altered, basis)
+
+
+def endpoint_exponents(u, j, log_power, iterated, collision):
+    power = 1-u
+    check(power == 1+3*(u-F(1, 2)) == F(5, 8), "block exponent")
+    check(-1-j == 3*j == -F(3, 4), "iterated log saving")
+    check(power*log_power == 1 and power*iterated+3*j == 0, "threshold")
+    check(power+3*j == -F(1, 8), "showcase")
+    check(log_power*(F(1, 2)-u) == F(1, 5) < F(1, 4), "degree range")
+    check(iterated*(F(1, 2)-u)-j == F(2, 5), "degree log factor")
+    theta = F(6, 5)
+    check(1+max(-theta/6, (1-theta)/2, 1-theta) == collision == F(9, 10),
+          "cross-block collisions")
+
+
 def main():
     polys = {D: hilbert(D) for D in range(-3, -72, -1) if fundamental(D)}
     check(len(polys) == 24 and {len(H)-1 for H in polys.values()} ==
@@ -459,6 +577,14 @@ def main():
     balance(F(6, 5))
     for t in [F(1), F(4, 3), F(5, 4)]:
         reject("balance", balance, t)
+    torsion_tests()
+    chebyshev_tests()
+    exponents = [F(3, 8), -F(1, 4), F(8, 5), F(6, 5), F(9, 10)]
+    endpoint_exponents(*exponents)
+    for i in range(len(exponents)):
+        altered = exponents.copy()
+        altered[i] += F(1, 100)
+        reject("exponents", endpoint_exponents, *altered)
     print("Rejected: " + ", ".join(f"{k}={v}" for k, v in mutations.items()))
     print(f"PASS: {checks} assertions, {mutations.total()} mutations rejected")
 
