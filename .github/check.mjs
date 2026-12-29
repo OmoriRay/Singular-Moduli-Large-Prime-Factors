@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict';
+import { closeSync, openSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+process.chdir(fileURLToPath(new URL('../', import.meta.url)));
+const read = path => readFileSync(path, 'latin1');
+const title = 'Distinct Large Prime Divisors of Hilbert Class Polynomial Values';
+const version = '1.0.0';
+const date = 'December 29, 2026';
+const isoDate = '2026-12-29';
+const author = 'omoriray';
+
+function checkTree(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (dir === '.' && entry.name === '.git') continue;
+    const path = join(dir, entry.name);
+    assert.match(entry.name, /^[\x20-\x7e]+$/, path);
+    if (entry.isDirectory()) checkTree(path);
+    else {
+      assert(entry.isFile(), 'Unexpected filesystem entry ' + path);
+      assert.doesNotMatch(read(path), /[^\t\n\r\x20-\x7e]/,
+        path + ' contains non-ASCII or control bytes. After Tectonic run node scripts/ascii-pdf.mjs');
+    }
+  }
+}
+
+// Compare the page drawing commands, ignoring timestamps and compression.
+function pages(pdf, byline) {
+  assert.doesNotMatch(pdf, /[^\t\n\r\x20-\x7e]/);
+  assert(pdf.startsWith('%PDF-1.5\n%ASCII\n') && pdf.endsWith('%%EOF\n'));
+  const streams = [...pdf.matchAll(/\nstream\n([\da-f\n]+)>\nendstream/g)]
+    .map(m => inflateSync(Buffer.from(m[1].replaceAll('\n', ''), 'hex')).toString('latin1'));
+  const hex = value => Buffer.from('\ufeff' + value, 'utf16le').swap16().toString('hex');
+  assert(streams.some(s => s.includes('/Title<' + hex(title) + '>/Author<' + hex(byline) + '>')),
+    'PDF title or author mismatch');
+  const content = streams.filter(s => s.includes(' BT '));
+  assert(content.length, 'Missing PDF pages');
+  return content;
+}
+
+function checkPaper(path) {
+  const src = read(path);
+  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github/i, 'Infrastructure in ' + path);
+  const tex = src.replaceAll('\r\n', '\n').replace(/(?<!\\)%.*/g, '');
+  assert.doesNotMatch(tex, /\\tag\b|\\numberwithin\{equation\}|\\setcounter\{equation\}/);
+  const matches = pattern => Array.from(tex.matchAll(pattern), m => m[1]);
+  const labels = matches(/\\label\{([^}]+)\}/g);
+  const refs = matches(/\\(?:ref|eqref|pageref|autoref|nameref)\*?\{([^}]+)\}/g);
+  const keys = matches(/\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}/g);
+  const cites = matches(/\\cite(?:\[[^\]]*\])?\{([^}]+)\}/g)
+    .flatMap(group => group.split(',').map(key => key.trim()));
+  assert(labels.length && keys.length, path);
+  assert.equal(new Set(labels).size, labels.length, 'Duplicate label in ' + path);
+  assert.equal(new Set(keys).size, keys.length, 'Duplicate bibliography key in ' + path);
+  assert.deepEqual(refs.filter(k => !labels.includes(k)), [], 'Undefined references in ' + path);
+  assert.deepEqual(cites.filter(k => !keys.includes(k)), [], 'Missing citations in ' + path);
+  assert.deepEqual(keys.filter(k => !cites.includes(k)), [], 'Uncited entries in ' + path);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 3);
+  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C']);
+  for (const label of ['assignment', 'aggregate', 'defect', 'ordinary', 'layers', 'comm',
+    'budget', 'moment', 'weight', 'balance', 'lines', 'different', 'split', 'ordinarycount']) {
+    assert(labels.includes(label), 'Missing result ' + label + ' in ' + path);
+  }
+  for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall']) {
+    assert(cites.includes(key), 'Missing reference ' + key + ' in ' + path);
+  }
+  assert.match(tex, /\\subjclass\[2020\]\{Primary 11G15,/);
+  assert.match(tex, /\\keywords\{Singular moduli, Hilbert class polynomials,/);
+  assert.match(tex, /\\subsection\{Software Verification\}[\s\S]*\\texttt\{scripts\/verify\\_certificates\.py\}/);
+  assert.match(tex, /X\^\{9\/10\}\(\\log X\)\^\{1\/3\}/);
+  assert.match(tex, /p\^\{2m-1\}\\mid\\nrd\[x,y\]/);
+  assert.match(tex, /Y=CX\\log X/);
+  assert.match(tex, /\\usepackage\[[^\]]*\bhypertexnames=false\b[^\]]*\]\{hyperref\}/);
+  assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
+  const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
+  assert.deepEqual(titles, [title]);
+  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
+  assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
+  assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
+  const pdf = path.replace(/\.tex$/, '.pdf');
+  const log = read(path.replace(/\.tex$/, '.log'));
+  assert.doesNotMatch(log, /(^!|warning:|error:|overfull|underfull|undefined (references|citations)|missing character)/im, path);
+  const rebuilt = pages(read(pdf), author);
+  const count = /Output written on [^\n]*\((\d+) pages/.exec(log);
+  assert(count && Number(count[1]) === rebuilt.length, 'TeX and PDF page counts differ');
+  if (process.argv.includes('--compare-head')) {
+    // Restricted Windows runners may disallow anonymous child-process pipes.
+    const snapshot = pdf + '.' + process.pid + '.head.log';
+    const fd = openSync(snapshot, 'wx');
+    try {
+      execFileSync('git', ['cat-file', 'blob', 'HEAD:' + pdf], { stdio: ['ignore', fd, 'inherit'] });
+      assert.deepEqual(rebuilt, pages(read(snapshot), author), 'Stale pages in ' + pdf);
+    } finally {
+      closeSync(fd);
+      unlinkSync(snapshot);
+    }
+  }
+
+  const heading = '\\subsection{Methodology and AI Assistance Disclosure}';
+  assert.equal(src.split(heading).length, 2);
+  assert.deepEqual(src.match(/^% (?:BEGIN|END)_DISCLOSURE$/gm),
+    ['% BEGIN_DISCLOSURE', '% END_DISCLOSURE']);
+  const block = /% BEGIN_DISCLOSURE\r?\n([\s\S]+?)\r?\n% END_DISCLOSURE/.exec(src);
+  assert(block && block[1].includes('OpenAI') && block[1].includes('Codex'));
+  assert.doesNotMatch(block[1], /\\(?:begin|end|section|subsection|bibitem|label)\b/);
+  const sections = [...src.matchAll(/^\\subsection\*?\{.*\}$/gm)];
+  assert.equal(sections[0][0], heading);
+  assert.equal(sections[1][0], '\\subsection{Notation and strategy}');
+  assert.equal(src.slice(sections[0].index, sections[1].index).replaceAll('\r\n', '\n'),
+    heading + '\n' + block[0].replaceAll('\r\n', '\n') + '\n\n');
+  assert(block[1].includes(author + ' directed the project and is solely responsible'));
+  console.log(path + ' has ' + labels.length + ' labels and ' + keys.length + ' cited entries, ' + rebuilt.length + ' pages');
+  return { rendered: rebuilt, source: src };
+}
+
+checkTree('.');
+const main = checkPaper('paper/main.tex');
+const journal = checkPaper('paper/tlms-submission.tex');
+assert.deepEqual(journal.rendered, main.rendered, 'Different PDF page commands');
+assert.equal(journal.source, main.source, 'Manuscript sources must be byte-identical');
+const metadata = JSON.parse(read('.zenodo.json'));
+assert.equal(metadata.title, title);
+assert.equal(metadata.version, version);
+assert.equal(metadata.publication_date, isoDate);
+assert.deepEqual(metadata.creators, [{ name: author }]);
+assert(metadata.keywords.includes('Hilbert class polynomials'));
+const readme = read('README.md').split(/\r?\n/);
+assert.equal(readme[0], '# ' + title);
+assert(readme[2].includes('https://doi.org/10.5281/zenodo.25656611'));
+assert(readme[2].includes('https://doi.org/10.5281/zenodo.25683084'));
+assert(readme.some(line => line.includes('OpenAI Codex')));
+assert.equal(readme[4], 'Version ' + version + ', ' + date + '.');
+assert.equal(readme[6], '**Sole responsible author** ' + author);
+const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
+assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
+assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);
+assert.deepEqual(cff.match(/^date-released:.*$/gm), ['date-released: "' + isoDate + '"']);
+assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Preprint v' + version + ', ' + date + '."']);
+assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
+  ['authors:\n  - family-names: "' + author + '"\n', '  authors:\n    - family-names: "' + author + '"\n']);
+console.log('ASCII, metadata and edition sync passed');
+
+assert.match(metadata.description, /OpenAI Codex.*Section 1\.1/);
+const file = 'verify_certificates.py';
+const result = spawnSync('python', ['-B', 'scripts/' + file], { stdio: 'inherit' });
+if (result.error) throw result.error;
+assert.equal(result.status, 0, file + ' failed');
+console.log(file + ' exit ' + result.status);
+console.log('All checks passed.');

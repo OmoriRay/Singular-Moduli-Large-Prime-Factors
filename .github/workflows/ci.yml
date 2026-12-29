@@ -1,0 +1,32 @@
+name: Check manuscripts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    env:
+      FONTCONFIG_FILE: ${{ github.workspace }}/.github/fonts.conf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: wtfjoke/setup-tectonic@v3
+        with:
+          tectonic-version: 0.17.0
+      - name: Compile both editions and inspect diagnostics
+        shell: bash
+        run: |
+          set -eo pipefail
+          for edition in main tlms-submission; do
+            tectonic --keep-logs "paper/$edition.tex" 2>&1 | tee "paper/$edition.build.log"
+            test -s "paper/$edition.pdf"
+            if grep -Ei 'warning:|error:|overfull|underfull|undefined (references|citations)|missing character' "paper/$edition.log" "paper/$edition.build.log"; then
+              exit 1
+            fi
+          done
+          node scripts/ascii-pdf.mjs
+      - name: Verify files and confirm the certificate suite ran
+        shell: bash
+        run: |
+          set -eo pipefail
+          node .github/check.mjs --compare-head | tee "$RUNNER_TEMP/check.log"
+          grep -Fx 'verify_certificates.py exit 0' "$RUNNER_TEMP/check.log"

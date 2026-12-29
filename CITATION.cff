@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite this preprint using the author and version below."
+title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
+authors:
+  - family-names: "omoriray"
+version: "1.0.0"
+date-released: "2026-12-29"
+keywords:
+  - "singular moduli"
+  - "Hilbert class polynomials"
+  - "large prime divisors"
+  - "supersingular primes"
+  - "Frobenius"
+  - "matchings"
+  - "MSC 2020 11G15"
+  - "MSC 2020 11G05"
+  - "MSC 2020 11N05"
+  - "MSC 2020 11R52"
+  - "MSC 2020 05C70"
+abstract: "Fix a rational number alpha that is not a singular modulus. For every fixed C > 0, all but o(X) negative fundamental discriminants D with X < |D| <= 2X admit distinct primes above C X log X dividing the respective reduced numerators of H_D(alpha). We estimate the matching defect by counting supersingular directions and control ordinary primes at the endpoint using Frobenius on torsion lines and effective Sato-Tate. The results are unconditional and ineffective."
+preferred-citation:
+  type: unpublished
+  title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
+  authors:
+    - family-names: "omoriray"
+  year: 2026
+  month: 12
+  notes: "Preprint v1.0.0, December 29, 2026."

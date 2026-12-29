@@ -1,0 +1,861 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Distinct Large Prime Divisors of Hilbert Class Polynomial Values},
+  pdfauthor={omoriray}}
+\setlength{\emergencystretch}{2em}
+\setlength{\textwidth}{5.65in}
+\setlength{\textheight}{8.5in}
+\calclayout
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calG}{\mathcal G}
+\newcommand{\hw}{h_{\rm W}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\trd}{trd}
+\DeclareMathOperator{\nrd}{nrd}
+\DeclareMathOperator{\Num}{Num}
+\DeclareMathOperator{\Li}{Li}
+\title[Large prime divisors of class polynomial values]{Distinct Large Prime Divisors of Hilbert Class Polynomial Values}
+\author{omoriray}
+\date{December 29, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 11G15, 11G05; Secondary 11N05, 11R52, 05C70}
+\keywords{Singular moduli, Hilbert class polynomials, large prime divisors,
+supersingular primes, Frobenius, matchings}
+\begin{document}
+\begin{abstract}
+Fix a rational number $\alpha$ that is not a singular modulus.
+For every fixed $C>0$ we can assign distinct primes exceeding
+$CX\log X$ to all but $o(X)$ negative fundamental discriminants
+$D$ with $X<|D|\le 2X$. Each assigned prime divides the reduced
+numerator of the Hilbert class polynomial $H_D$ evaluated at $\alpha$.
+The proof separates ordinary primes by their Frobenius fields and
+bounds collisions at supersingular primes by a quaternion lattice count.
+A second use of Frobenius, on torsion lines, controls ordinary primes
+at the endpoint. The results are unconditional and ineffective.
+\end{abstract}
+\maketitle
+
+\section{The matching problem}\label{intro}
+Let $\alpha=a/b$ with $a,b\in\Z$, $b>0$ and $(a,b)=1$.
+Assume throughout that $\alpha$ is not a singular modulus. Put
+\[
+ \calF(X)=\{D<0:D\text{ fundamental},\ X<|D|\le 2X\},
+ \qquad U_D=|\Num H_D(\alpha)|.
+\]
+Here $H_D$ is monic and $\Num$ takes the numerator in lowest terms.
+We seek a set of representatives for the prime divisors of the $U_D$,
+with a common lower bound on the representatives. The distinctness
+condition matters because a single supersingular reduction can occur
+for many different CM fields.
+
+\begin{theorem}\label{A}
+For any $Y=Y(X)=o(X\log X)$ there are a subset
+$\calF_0(X)\subseteq\calF(X)$ and an injection $D\mapsto p_D$
+from this subset to the rational primes such that
+\begin{equation}\label{assignment}
+ p_D\mid U_D,\qquad p_D>Y,
+\end{equation}
+and
+\[
+ |\calF(X)\setminus\calF_0(X)|
+ \ll_\alpha X/(\log X)^{2/3}+\pi(Y)=o(X).
+\]
+In particular one may take $Y=X(\log X)^{1-\eps}$ for any fixed
+$\eps>0$.
+\end{theorem}
+
+\begin{theorem}\label{B}
+For each fixed $C>0$ the injection in \eqref{assignment} exists
+with $Y=CX\log X$ and
+$|\calF(X)\setminus\calF_0(X)|=o_{\alpha,C}(X)$.
+\end{theorem}
+
+\subsection{Methodology and AI Assistance Disclosure}
+% BEGIN_DISCLOSURE
+omoriray directed the project and is solely responsible for the
+mathematics, exposition and supplementary code. OpenAI Codex assisted
+with proof development, source checks, drafting and revision in English,
+and computational verification. The internal review covered the local
+multiplicities, uniformity in the prime and the endpoint argument.
+The finite tests in Section~\ref{software} do not establish the
+asymptotic results or validate the cited theorems.
+% END_DISCLOSURE
+
+\subsection{Notation and strategy}
+Write $N=|D|$, $h=h(D)=\deg H_D$, $L=\log X$ and $r=L^{1/3}$.
+The roots $z$ of $H_D$ form one Galois orbit of algebraic integers,
+indexed by the ideal classes of the maximal order $\OO_D$ of
+$\Q(\sqrt D)$ \cite{Cox}. We write $\hw$ for absolute logarithmic
+Weil height and $\pi(t)$ for the number of primes at most $t$.
+All limits are as $X\to\infty$. The family has size $\asymp X$,
+already by counting squarefree $N\equiv3\bmod4$ via
+$\sum_{d^2\mid N}\mu(d)$, with main term
+$(X/4)\prod_{\ell>2,\ \ell\ {\rm prime}}(1-\ell^{-2})$
+and error $O(\sqrt X)$ for this subfamily.
+
+Fix the curve
+\[
+ E:\ y^2=x^3+3u x+2u,\qquad u=\alpha/(1728-\alpha).
+\]
+Its invariant is $\alpha$, so it has no CM. Let $\calB$ be the
+prime divisors of $6ab(a-1728b)$. Outside $\calB$ the displayed
+model has good reduction with invariant distinct from $0,1728$.
+Call these primes good and let $\calS$ be the good supersingular
+ones. At each $p$ fix a $p$-adic embedding, normalize $v_p(p)=1$
+and put $R_p(z)=v_p(z-\alpha)\log p$. For a cutoff $Z=X^\theta$
+define
+\begin{align}
+ B_D(Z)&=\sum_{p\in\calB\ \text{or}\ (p\in\calS,\ p\le Z)}
+            v_p(U_D)\log p,\label{bad}\\
+ \calG(Y,Z)&=\{D\in\calF(X): h\ge\sqrt X/r,\ B_D(Z)<chL/2,
+ \nonumber\\[-2pt]
+ &\hspace{75pt} p\nmid U_D\text{ for all good ordinary }p\le Y\},
+ \qquad c=3/\sqrt5 .\label{retained}
+\end{align}
+Join each member of $\calG(Y,Z)$ to every good prime divisor of
+$U_D$ that is ordinary or exceeds $Z$. When $Y\le Z$ every edge
+therefore satisfies \eqref{assignment}. Write $T(S)$ for the
+neighbors of $S$ and $\max_S(|S|-|T(S)|)$ for the Hall defect,
+including $S=\varnothing$.
+
+\begin{theorem}\label{C}
+Fix $1<\theta<4/3$. Uniformly for $Y\le Z=X^\theta$,
+\begin{align}
+ \sum_{D\in\calF(X)}B_D(Z)&\ll_{\alpha,\theta} X^{3/2},\label{aggregate}\\
+ \max_{S\subseteq\calG(Y,Z)} (|S|-|T(S)|)
+ &\ll_{\alpha,\theta} X^{3/2-\theta/2}L^{1/3}.\label{defect}
+\end{align}
+At $\theta=6/5$ the second bound is
+$O_\alpha(X^{9/10}(\log X)^{1/3})$.
+\end{theorem}
+
+The defect measures the additional loss on the retained family.
+The small class numbers and the weight in \eqref{bad} together
+cost $O_{\alpha,\theta}(X/L^{2/3})$ discriminants. The last
+condition in \eqref{retained} costs at most $\pi(Y)$ by ordinary
+reduction. Section~\ref{endpoint} sharpens this last count when
+$\pi(Y)$ is of order $X$.
+
+The moving threshold in \cite[Corollary 4.1]{sep} gives, in the
+rational non-CM case for $j-\alpha$, a prime above $X^{1/1000}$
+apart from $O_\alpha(X^{3/4000})$ discriminants. Here we restrict
+to maximal orders, increase the threshold and require simultaneous
+distinctness. We use the uniform separation and derivative estimates
+of \cite{sep} and the direction counts underlying the full orbit
+average of \cite[Theorem C]{avg}. We specify these inputs below.
+No pointwise approximation estimate at an arbitrary $p$-adic
+non-CM center is assumed.
+
+\section{Size of the numerator and ordinary reduction}\label{size}
+
+\begin{lemma}[Numerator and height]\label{height}
+For $D\in\calF(X)$,
+\begin{equation}\label{num}
+ U_D=|b^h H_D(a/b)|,\qquad
+ v_p(U_D)\log p=
+ \begin{cases}
+  0 & p\mid b,\\
+  \sum_{H_D(z)=0}R_p(z) & p\nmid b .
+ \end{cases}
+\end{equation}
+All terms in the sum are nonnegative. Uniformly in this family,
+\begin{equation}\label{sizebounds}
+ (c-o_\alpha(1))hL\le\log U_D\ll_\alpha\sqrt X L^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $\ell\mid b$, monicity gives $b^hH_D(a/b)\equiv a^h\bmod\ell$.
+The value is nonzero by hypothesis. At other primes use the
+factorization over the roots and their integrality. This proves
+\eqref{num}. For any root $z_0$, write $\log^-t=\max(0,-\log t)$.
+The exact identity at infinity is
+\[
+ \log U_D=h\,\hw(z_0-\alpha)-\sum_{H_D(z)=0}\log^-|z-\alpha|.
+\]
+Indeed the finite part of the height is $\log b$, since at every
+place over $p\mid b$ the absolute value of the difference is
+$|\alpha|_p$. The archimedean part averages the positive logarithms.
+
+We give the specialization of the argument of \cite[Section 4.2]{sep}.
+Choose $\xi$ in the upper half-plane with $j(\xi)=\alpha$. The map
+$j$ has a local inverse there because $\alpha\ne0,1728$. In a
+sufficiently small fixed disc, write $z=j(\tau)$ with
+$|z-\alpha|\asymp_\alpha|\tau-\xi|$. The quadratic $\tau$ lies in
+a compact neighborhood of $\xi$. Its primitive equation
+$A\tau^2+B\tau+C'=0$ has discriminant $D$, and
+$A=\sqrt N/(2\Im\tau)$, $B=-2A\Re\tau$, $C'=A|\tau|^2$.
+Thus $\hw(\tau)\ll_\alpha\log N$, and Habegger
+\cite[Lemma 8]{Hab} gives $\log^-|z-\alpha|\ll_\alpha\log N$.
+This bound also holds outside the disc.
+
+Since $h(D)\to\infty$ by the class number formula and Siegel's
+bound \cite{Dav}, dispersal \cite[Theorem B]{HMS}, applied to
+$j$ over $\Q$ at infinity, puts at most $\eps h$ roots in a fixed
+smaller disc for all sufficiently large $N$. The other terms are
+$O_{\alpha,\eps}(1)$ each. Letting $\eps$ tend to zero gives an
+error $o_\alpha(h\log N)$. By \cite[Proposition 4.3]{BHK},
+\[
+ \hw(z_0-\alpha)\ge\hw(z_0)-\hw(\alpha)-\log 2
+ \ge c\log N-9.79-\hw(\alpha)-\log 2 .
+\]
+This proves the lower bound.
+
+For the upper bound take one reduced form $[A,B,C']$ per class.
+On the standard fundamental domain the Fourier expansion gives
+$\log^+|j(\tau)|\le\pi\sqrt N/A+O(1)$ since $qj$ is bounded
+for $|q|\le e^{-\pi\sqrt3}$, $q=e^{2\pi i\tau}$.
+Here $A\le\sqrt{N/3}$ and $\sum 1/A\ll\log^2(2N)$
+by \cite[Lemma 4.1]{avg}. Hence
+$\log U_D\ll_\alpha h+\sqrt N\sum 1/A\ll_\alpha\sqrt X L^2$.
+\end{proof}
+
+\begin{lemma}[Ordinary support]\label{ordinary}
+Let $p$ be good ordinary and $p\mid U_D$. Write $\pi_p$ for
+Frobenius on the reduction $E_p$ and $t_p=p+1-\#E_p(\F_p)$.
+Then for a positive integer $v=v(p)$ one has
+\begin{equation}\label{index}
+ \End_{\overline{\F}_p}(E_p)\simeq\OO_D,\qquad
+ v=[\OO_D:\Z[\pi_p]],\qquad 4p-t_p^2=Nv^2.
+\end{equation}
+In particular $p>X/4$ and $p$ determines $D$ uniquely.
+\end{lemma}
+\begin{proof}
+By \eqref{num} a root reduces to $\alpha$ modulo the maximal ideal.
+A curve with this CM invariant acquires good reduction over a finite
+extension by integrality of its invariant \cite{Sil}. Identify its
+geometric reduction with $E_p$. Specialization embeds its endomorphism
+ring $\OO_D$ into the geometric ring, by injectivity on prime-to-$p$
+torsion. By the ordinary classification \cite{Deu,Sil}, the target
+is an order in an imaginary quadratic field. Maximality gives
+equality. Frobenius has polynomial $T^2-t_pT+p$ of negative
+discriminant, so the discriminant of its order is $Dv^2$.
+The field $\Q(\pi_p)$ has unique fundamental discriminant $D$.
+\end{proof}
+
+\section{Supersingular collisions}\label{local}
+Fix $p\in\calS$, put $e=E_p\otimes\overline{\F}_p$ and write
+$\mathcal R=\End(e)$, $V=\mathcal R/\Z$. By Deuring's theorem
+\cite{Deu}, $\mathcal R$ is a maximal order in the definite
+quaternion algebra ramified at $p$ and infinity. For a class $x$
+with representative $u_x$ put
+\[
+ \phi_x=2u_x-\trd(u_x),\qquad Q(x)=\nrd(\phi_x).
+\]
+This realizes $V$ as a Euclidean lattice of rank three, with $Q$
+the squared length. A direction means a primitive element of $V$
+up to sign. Write $[x,y]=u_xu_y-u_yu_x$, independent of scalar
+translations.
+
+\begin{lemma}[Layers and multiplicities]\label{layers}
+Every root of positive depth gives a direction with $Q(x)=N$.
+Only the following cases occur.
+\begin{enumerate}
+\item If $p$ is inert in $\Q(\sqrt D)$, the depth is an integral
+multiple of $\log p$ and each direction gives at most one such root.
+\item If $p$ ramifies, then $p\mid D$, $R_p(z)=\tfrac12\log p$
+and each direction gives at most two such roots.
+\end{enumerate}
+If two inert roots have depths at least $m\log p$ for an integer
+$m\ge1$, their directions satisfy
+\begin{equation}\label{parallel}
+ y\in\Z x+p^{m-1}V.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix identifications of the reductions with $e$ as in
+Lemma~\ref{ordinary}. The only automorphisms are $\pm1$,
+which act trivially by conjugation. The specialized field cannot
+split at $p$ since its completion embeds in a division algebra.
+Specialize an integral generator of $\OO_D$. Its discriminant is
+$-Q(x)=D$ by the reduced characteristic polynomial. If its class
+were divisible by $d>1$ in $V$, then $D=d^2(-Q(x/d))$ would
+be the discriminant of a proper suborder of an imaginary quadratic
+order. This contradicts fundamentality.
+
+We recall the precise local comparisons from
+\cite[Sections 5.1 and 5.4]{sep} and \cite[Sections 4.3 and 4.4]{avg}.
+The conductor is one, so the layer $k$, its $p$-adic exponent, is
+zero in both cases. Away from the elliptic residues the coarse
+$j$-coordinate is an isometry on the marked deformation disc.
+In the inert case the roots lie in the unramified quadratic
+extension of $\Q_p$ by CM reciprocity, since the prime $(p)$
+is principal in the CM field. Thus the positive depths are integral
+in units of $\log p$. In the ramified case the layer formula
+\cite[Section 5.1, (61)]{sep} uses $M=2p^k=2$, center ramification
+index one and coarse branching index one. Relative to an unramified
+reference lift $\xi_e$ in the disc, $v_p(z-\xi_e)=1/2$ whereas
+$v_p(\alpha-\xi_e)\ge1$. This gives the stated exact depth.
+
+For inert roots use the marked direction parametrization in
+\cite[Section 5.4]{sep}. In an integral basis of $V$ with just the
+first differential outside $\F_p$, the first coordinate $x_0$ is a
+$p$-adic unit, since the generator has irreducible polynomial modulo
+$p$. The marked lift is unique for the direction. For distinct
+lifts the comparison in these coordinates is
+\[
+ v_p(z-z')=1+\min_{i=1,2} v_p(x_i/x_0-y_i/y_0).
+\]
+The left side is at least $m$ under the depth hypothesis. Lifting
+$y_0/x_0$ modulo $p^{m-1}$ to an integer gives \eqref{parallel}.
+For identical lifts the inclusion is immediate.
+
+For ramified roots of a common direction, change signs and translate
+by integers so the specialized generators agree. Their common
+quadratic field has only two embeddings into $\overline{\Q}_p$,
+acting on the characteristic-zero Lie algebras. For two distinct
+roots with the same embedding the commuting case in the proof of
+\cite[Lemma 1.1]{sep} gives marked distance in valuation at most
+$1/(p-1)$. To recall the argument, an isogeny between the lifts
+intertwines the field actions by equality on Lie algebras. Its
+specialization centralizes the field and hence lies in it. Composing
+with the inverse field element as a quasi-isogeny and clearing
+denominators gives an isogeny specializing to $[M_0]$, $M_0>0$.
+Minimize $M_0$. Degree preservation and distinctness imply $M_0>1$.
+A prime divisor $\ell\ne p$ could be removed by factoring through
+$[\ell]$, by finite etaleness on $\ell$-torsion. Hence $p\mid M_0$,
+and some geometric $p$-torsion point has nonzero image by minimality.
+
+Over a common valuation ring the two marked models agree modulo
+the difference of their parameters. On this quotient the isogeny
+is $[M_0]$ by rigidity of homomorphisms. Thus the nonzero image
+has formal parameter of valuation at least the marked distance in
+valuation. A nonzero formal $p$-torsion point has valuation at most
+$1/(p-1)$, since in $[p](T)$ the linear coefficient is $p$ and
+the coefficients of degrees $2,\ldots,p-1$ lie in $(p)$
+(by the invariant differential modulo $p$). Above that bound the
+linear term strictly dominates. But the two roots have mutual
+valuation at least $1/2>1/(p-1)$ for $p\ge5$. This proves the
+multiplicity assertion.
+\end{proof}
+
+\begin{lemma}[Direction count and separation]\label{separation}
+For $p\in\calS$ the total number of positive-depth roots in the
+block, counted individually, is
+\begin{equation}\label{load}
+ \ll 1+X/\sqrt p+X^{3/2}/p .
+\end{equation}
+For $p>X^2$ at most one root in the block has positive depth.
+For $p>Z=X^\theta$, $\theta>1$ fixed and $X$ sufficiently large,
+at most one root has depth at least $2\log p$.
+\end{lemma}
+\begin{proof}
+We give the unrestricted count of \cite[Lemma 4.2 and its proof]{avg}.
+Quaternion multiplication on the trace-zero space gives
+\begin{equation}\label{area}
+ 4\nrd[x,y]=Q(x)Q(y)-\langle\phi_x,\phi_y\rangle^2.
+\end{equation}
+Indeed the cross product is $[\phi_x,\phi_y]/2=2[x,y]$,
+where the bracket of quaternions is their commutator.
+The maximal local order modulo its radical is $\F_{p^2}$, with
+reduced trace and norm reducing to field trace and norm. Thus
+$p\mid\nrd[x,y]$. Every independent pair spans area at least
+$2\sqrt p$. The volume of three independent vectors is
+$|\trd(\phi_x\phi_y\phi_w)|/2$, by the scalar triple product.
+Modulo the radical each trace-zero residue changes sign under
+Frobenius. Their product does too, so this volume is at least $p/2$.
+
+Set $H=\sqrt{2X}$. If points of $V$ in the closed ball of radius
+$H$ span dimension at most one there is at most one direction.
+Otherwise intersect $V$ with their real span to get a lattice
+$\Lambda$ of rank $j=2$ or $3$. Choose $j$ independent points in
+the ball generating a sublattice $\Lambda'$. Within each coset of
+$\Lambda'$ the translates at the counted points of its half-open
+basis parallelepiped are disjoint and lie in the ball of radius
+$(j+1)H$. Summing over the cosets bounds the count by
+$O(H^j/\operatorname{covol}(\Lambda))$. Apply the area or volume
+bound to a basis and use Lemma~\ref{layers}. This counts ramified
+directions without imposing the inert condition $R_p\ge\log p$.
+
+For the two separation statements $p>2X$ eventually, so all roots
+in question are inert. If both depths are at least $m\log p$,
+\eqref{parallel} gives $[x,y]=p^{m-1}[x,w]$ for some $w\in V$.
+Consequently
+\begin{equation}\label{comm}
+ p^{2m-1}\mid\nrd[x,y],\qquad
+ 0\le\nrd[x,y]\le N_xN_y/4\le X^2,
+\end{equation}
+where $N_x=Q(x)$ and $N_y=Q(y)$. For $m=1$ and $p>X^2$,
+or $m=2$ and $p>Z$ (so $p^3>X^2$), the norm vanishes.
+By \eqref{area} the primitive vectors agree up to sign.
+Lemma~\ref{layers} identifies the roots.
+\end{proof}
+
+\section{The weight removed before matching}\label{weights}
+
+\begin{proposition}\label{budget}
+For fixed $1<\theta<4/3$ the bound \eqref{aggregate} holds.
+The contribution from $\calS\cap(X^{1/10000},Z]$ is
+$o_{\alpha,\theta}(X^{3/2})$.
+\end{proposition}
+\begin{proof}
+Set $\delta=\kappa=10^{-4}$. We use Elkies
+\cite[Theorem B]{Elk} for our fixed non-CM curve over $\Q$ to obtain
+\begin{equation}\label{elkies}
+ A(t)=\#\{p\le t:p\in\calS\}\ll_\alpha t^{3/4},
+ \qquad \sum_{p\in\calS}(\log p)/p<\infty .
+\end{equation}
+The second assertion follows by partial summation. Also
+$\sum_{D\in\calF(X)}h(D)\ll X^{3/2}$. Indeed for reduced forms
+we have $A'\le\sqrt{2X/3}$, $|B'|\le A'$ and
+$C'\le(2X+B'^2)/(4A')\ll X/A'$. Sum first over $B',C'$
+and then over $A'$.
+
+Ignore $p\mid b$ by \eqref{num}. Truncate each $R_p(z)$ at
+$10\log N$. For each prime at most one root in the entire block
+exceeds this cutoff. Otherwise ultrametricity gives mutual depth
+greater than $10L$ whereas \cite[Theorem C]{sep} bounds it by
+$4\log(N_1N_2)\le8\log(2X)$, also for conjugates.
+By \eqref{num} and \eqref{sizebounds} the full cost of this one
+root is $O_\alpha(\sqrt X L^2)$, uniformly in $p$. All excesses
+in \eqref{bad} together cost
+\begin{equation}\label{excess}
+ \ll_\alpha (1+Z^{3/4})\sqrt X L^2=o_{\alpha,\theta}(X^{3/2}).
+\end{equation}
+
+For $p\in\calB\cup(\calS\cap[2,X^\delta])$ choose a
+closest root $z_*$ separately for each $D,p$. Then
+\[
+ \sum_{z\ne z_*}R_p(z)
+ \le(\log p)v_p(H_D'(z_*))
+ \ll h\big((\log p)/p+N^{-\kappa}\log(2N)\big).
+\]
+The first inequality uses $v_p(z-z_*)\ge v_p(z-\alpha)$,
+including ties. The second is \cite[Theorem E]{sep}, uniform even
+at $2,3$ and without a good reduction assumption on the center.
+Summing over these primes costs
+$O_\alpha(h(1+X^{3\delta/4-\kappa}L))=O_\alpha(h)$
+per discriminant by \eqref{elkies}. Truncated closest roots cost
+$O_\alpha(X(1+X^{3\delta/4})L)$ over the whole block. This proves
+the required small-prime bound.
+
+For $X^\delta<p\le Z$ the truncation is $O_\delta(\log p)$,
+so \eqref{load} suffices even if all positive roots are counted
+at this cost. By partial summation with \eqref{elkies},
+\[
+ \sum_{\substack{X^\delta<p\le Z\\p\in\calS}}
+ \left(1+\frac X{\sqrt p}+\frac{X^{3/2}}p\right)\log p
+ \ll_{\alpha,\theta} L\left(Z^{3/4}+XZ^{1/4}+X^{3/2-\delta/4}\right).
+\]
+Indeed the sum of $p^{-1/2}$ up to $Z$ over $\calS$ is
+$O_\alpha(Z^{1/4})$, and the tail of $1/p$ beyond $X^\delta$
+is $O_\alpha(X^{-\delta/4})$. All exponents are strictly below
+$3/2$. Adding \eqref{excess} proves both assertions.
+\end{proof}
+
+\begin{lemma}[Small classes]\label{moment}
+For $s\ge1$,
+\[
+ \#\{D\in\calF(X):h(D)<\sqrt X/s\}\ll X/s^2+1 .
+\]
+\end{lemma}
+\begin{proof}
+Use Granville and Soundararajan \cite[Theorem 2]{GS} at $x=2X$
+and $z=-2$. Their range $|z|\le\log x/(500(\log\log x)^2)$
+contains this fixed value eventually. Their sum runs over
+fundamental discriminants of both signs. Retain their exclusion
+$\mathcal L$ of real characters with a zero in
+$[1-c_0/\log(e|d|),1)$, with $c_0$ as there. At most one
+excluded conductor lies in $(X,2X]$. The model takes independent
+values $0,1,-1$ at $\ell$ with probabilities
+$1/(\ell+1),\ell/(2(\ell+1)),\ell/(2(\ell+1))$.
+The negative second moment is therefore
+\[
+ \prod_\ell {\mathbb E}(1-\mathbb X(\ell)/\ell)^2
+ =\prod_\ell\left(1+\frac1{\ell(\ell+1)}\right)<\infty .
+\]
+Indeed the finite products of the squared factors are uniformly
+integrable, since $\mathbb E(1-\mathbb X(\ell)/\ell)^4=1+O(\ell^{-2})$
+gives bounded second moments. By positivity we may restrict the
+resulting bound to negative discriminants in our interval, giving
+\[
+ \sum_{D\in\calF(X)\setminus\mathcal L} L(1,\chi_D)^{-2}\ll X.
+\]
+Dirichlet's formula $h(D)=\sqrt N L(1,\chi_D)/\pi$ for $D<-4$
+gives $L(1,\chi_D)<\pi/s$ for the counted classes. The moment
+bound and the possible one omission give the claim.
+\end{proof}
+
+\begin{proposition}\label{remove}
+Let $P(Y)$ count good ordinary primes $p\le Y$ dividing at least
+one $U_D$ in the block. For $Y\le Z$ and $1<\theta<4/3$,
+\begin{align}
+ |\calF(X)\setminus\calG(Y,Z)|
+ &\ll_{\alpha,\theta} X/L^{2/3}+P(Y),\label{loss}\\
+ \sum_{p\in T(\{D\})} v_p(U_D)\log p
+ &\ge (c/4)\sqrt X L/r \qquad(D\in\calG(Y,Z)).\label{weight}
+\end{align}
+\end{proposition}
+\begin{proof}
+Lemma~\ref{moment} with $s=r$ costs $O(X/r^2+1)$ classes.
+Among the rest, $B_D(Z)\ge chL/2$ costs at most
+$O_{\alpha,\theta}(Xr/L)$ by Proposition~\ref{budget}. These
+losses balance at $r=L^{1/3}$. Lemma~\ref{ordinary} bounds the
+remaining deletions by $P(Y)$. For a retained $D$ the sum in
+\eqref{weight} equals $\log U_D-B_D(Z)$, so \eqref{sizebounds}
+proves the lower bound for all sufficiently large $X$.
+\end{proof}
+
+\section{Matching and the choice of cutoff}\label{matching}
+
+\begin{proof}[Proof of Theorem~\ref{C}]
+Proposition~\ref{budget} proves \eqref{aggregate}. Fix an arbitrary
+$S\subseteq\calG(Y,Z)$ and put $T=T(S)$. Partition $T$ into the
+ordinary primes $T_o$, the supersingular primes $T_\infty$ above
+$X^2$, and the supersingular primes $T_2$ in $(Z,X^2]$.
+For large $X$ we have $Z>2X$.
+
+First set aside every member of $S$ meeting $T_o$ and then every
+remaining member meeting $T_\infty$. Choosing any witnessing prime
+in the respective set gives injections by Lemmas~\ref{ordinary}
+and~\ref{separation}. Among those left, set aside every discriminant
+having a root of depth at least $2\log p$ at some $p\in T_2$.
+Again any choice of such a witness is injective by
+\eqref{comm}. The total set aside has size at most $|T|$.
+
+Write $S_0$ for the remainder. All its edges go to $T_2$.
+At these primes ramification is impossible since $p>2X$.
+Lemma~\ref{layers} shows that every positive depth for $S_0$
+equals $\log p$. Counting roots, including different roots
+of the same polynomial, gives for each $p\in T_2$
+\[
+ \sum_{D\in S_0}v_p(U_D)\log p
+ \ll \left(1+X/\sqrt p+X^{3/2}/p\right)L
+ \ll X^{1-\theta/2}L .
+\]
+Here $\log p\le2L$ and $3/2-\theta\le1-\theta/2$.
+We have kept every prime of $T_2$ in this sum, including any
+already used as a witness for a deeper root of a different
+discriminant. Summing \eqref{weight} over $S_0$ now gives
+\[
+ |S|-|T|\le |S_0|\ll r X^{(1-\theta)/2}|T_2|.
+\]
+If the deficit is positive, $|T_2|\le|T|<|S|\ll X$.
+This proves \eqref{defect} for every subset at once.
+\end{proof}
+
+\begin{proposition}[Balancing the losses]\label{balance}
+The direct estimates give strict power savings in the excess
+weight relative to $X^{3/2}$ and the Hall defect relative to $X$
+for $1<\theta<4/3$. Balancing the power of $X$ in the number of
+exceptional-root deletions against that in the defect gives
+$\theta=6/5$.
+\end{proposition}
+\begin{proof}
+The excess bound has exponent $1/2+3\theta/4$ and the middle
+term in the intermediate sum has exponent $1+\theta/4$.
+The first requires $\theta<4/3$ for a strict saving and the
+second only $\theta<2$. The relative load per prime in the
+matching argument saves a power for $\theta>1$. Alternatively,
+delete every discriminant contributing an excess at a prime of
+\eqref{bad}. Uniqueness in the block and \eqref{elkies} cost
+$O_\alpha(1+X^{3\theta/4})$ such deletions. The larger of the two
+exponents $3\theta/4$ and $3/2-\theta/2$ is minimized at their
+intersection $6/5$, where both equal $9/10$. This optimization
+concerns these bounds alone. At $\theta=4/3$ neither treatment
+of the excess gives a strict power saving.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{A}]
+Take $\theta=6/5$, so $Y\le Z$ eventually. In a finite bipartite
+graph of Hall defect $d$, adjoin $d$ new right vertices adjacent
+to every left vertex. Hall's theorem \cite{Hall} gives a matching
+covering the left side. Removing the new vertices loses at most
+$d$ matches. Here the graph is finite because $U_D$ is a nonzero
+integer. The matched left vertices give $\calF_0(X)$, and their
+partners satisfy \eqref{assignment}. Apply \eqref{loss} with
+$P(Y)\le\pi(Y)$ and absorb $X^{9/10}L^{1/3}$ into $X/L^{2/3}$.
+For $Y\le X$ use $\pi(X)\ll X/L$ and for $X<Y=o(XL)$ use
+$\pi(Y)\ll Y/L=o(X)$.
+\end{proof}
+
+\section{Ordinary primes at the endpoint}\label{endpoint}
+Fix $C>0$, set $W=CXL$ and let $\mathcal P$ be the primes
+counted by $P(W)$. By Lemma~\ref{ordinary},
+\begin{equation}\label{vbound}
+ X/4<p\le W,\qquad 1\le v(p)\le 2\sqrt{CL}=:M .
+\end{equation}
+We bound the mean of $\log v(p)$ before estimating the number of
+primes with small index. Put $R=\sqrt L/\log L$.
+
+\begin{lemma}[Scalar Frobenius and fields of lines]\label{lines}
+For each prime power $q=\ell^k\le M$, $k\ge1$, there is a
+number field $K_q$ of degree $n_q$ such that every $p\in\mathcal P$
+with $q\mid v(p)$ splits completely in $K_q$ for large $X$.
+Uniformly in this range,
+\begin{align}
+ n_q&\asymp_\alpha
+ \begin{cases}
+ q^2 & q\le R,\\
+ q & q>R,
+ \end{cases}\label{degrees}\\
+ \log(|\Delta_{K_q}| n_q^{n_q})&\ll_\alpha n_q\log(2q)
+     =o_{\alpha,C}(L).\label{different}
+\end{align}
+\end{lemma}
+\begin{proof}
+Write $\OO_D=\Z+\Z\omega$ and $\pi_p=A+B\omega$ in the
+identification of \eqref{index}. Since $\Z[\pi_p]=\Z+\Z\pi_p$,
+$|B|=v(p)$. If $q\mid v(p)$ then $\pi_p-[A]$ is $q$ times
+an endomorphism of $E_p$. As $p> M$ eventually, specialization
+identifies $E[q]$ with $E_p[q]$ and arithmetic Frobenius acts
+as the scalar $A\bmod q$.
+
+A line in $(\Z/q\Z)^2\simeq E[q]$ means a free cyclic direct
+summand of rank one. For $q\le R$ fix an ordered pair of
+complementary lines. For $q>R$ fix a single line. In the division
+field $\Q(E[q])$ take $K_q$ to be the fixed field of the stabilizer
+of this object, preserving each chosen line setwise. At our primes
+the division field is unramified. A scalar fixes every conjugate
+object, so Frobenius acts trivially on all cosets of the stabilizer.
+The residue degrees in $K_q$ are the cycle lengths, proving complete
+splitting even when $K_q/\Q$ is not Galois.
+
+The full linear group is transitive on each type of object by
+choice of bases. There are
+$(q^2-(q/\ell)^2)/(q-q/\ell)=q(1+1/\ell)$ lines by counting
+primitive generators. A fixed line has $q$ complements, the graphs
+of homomorphisms from one chosen complement to that line.
+By Serre's open image theorem \cite{Ser}, the adelic image for
+our non-CM curve has finite index $I_\alpha$. Its reduction
+modulo $q$ has index at most $I_\alpha$ since the ambient reduction
+map is onto. By orbit-stabilizer each actual orbit has size between
+$1/I_\alpha$ times the full size and the full size. This gives
+\eqref{degrees}, including powers of exceptional primes.
+
+Only $\ell$ and the fixed bad primes of $E$ can ramify, by good
+reduction on prime-to-residue-characteristic torsion \cite{Sil}.
+For a rational prime $s$ and a place $w\mid s$ in $K_q$, denote
+its ramification index and residue degree by $e_w,f_w$. The local
+different exponent in uniformizer units is at most
+$e_w-1+e_w v_s(e_w)$. Indeed over the maximal unramified subfield
+a uniformizer generates the ring of integers, and its Eisenstein
+polynomial has derivative generating the different \cite{LF}.
+The nonzero derivative terms at the uniformizer have distinct
+valuations modulo $e_w$, so the leading term gives the bound.
+Consequently
+\[
+ v_s(\Delta_{K_q})\le
+ \sum_{w\mid s} f_w(e_w-1+e_w v_s(e_w))
+ \le n_q(1+\log n_q/\log s).
+\]
+Sum after multiplying by $\log s$ over the indicated primes,
+using $n_q\ll q^2$. This gives the first bound in \eqref{different}
+including $n_q\log n_q$. For the second, the two ranges give
+$O(R^2\log(2R))=O(L/\log L)$ and
+$O_C(\sqrt L\log L)$, respectively.
+\end{proof}
+
+\begin{lemma}[Mean index bound]\label{mean}
+One has
+\[
+ \sum_{p\in\mathcal P}\log v(p)\ll_{\alpha,C}X(1+\log\log L).
+\]
+\end{lemma}
+\begin{proof}
+Use Thorner and Zaman \cite[Theorem 1.1]{TZ} for the trivial
+Galois extension $K_q/K_q$, with its unique conjugacy class.
+For $K_q\ne\Q$ their range is
+$W\ge (|\Delta_{K_q}|n_q^{n_q})^{c_2}$ with absolute $c_2$.
+This holds uniformly by \eqref{different} and $\log W\sim L$.
+In their formula the two relative error terms are bounded by
+absolute constants, and even a possible exceptional zero
+$\beta_1$ contributes at most $\Li(W^{\beta_1})\ll\Li(W)$
+in absolute value. Hence the number of prime ideals of norm
+at most $W$ is $O(W/\log W)$. For $K_q=\Q$ use the ordinary
+prime counting bound. Every completely split prime contributes
+$n_q$ distinct ideals, so
+\begin{equation}\label{split}
+ \#\{p\in\mathcal P:q\mid v(p)\}\ll_C X/n_q .
+\end{equation}
+The dependence of the threshold for $X$ on $\alpha,C$ is allowed.
+
+Let $\Lambda$ denote the von Mangoldt function. Expanding
+$\log v=\sum_{q\mid v}\Lambda(q)$ and using \eqref{degrees}
+and \eqref{split} gives an upper bound
+\[
+ \ll_{\alpha,C} X\left(\sum_{2\le q\le R}\frac{\Lambda(q)}{q^2}
+             +\sum_{R<q\le M}\frac{\Lambda(q)}q\right).
+\]
+The first sum is bounded. By $\sum_{q\le t}\Lambda(q)\ll t$
+and partial summation the second is $O(1+\log(M/R))$ for large
+$X$. Now $M/R=2\sqrt C\log L$, giving the assertion.
+\end{proof}
+
+\begin{proposition}\label{ordinarycount}
+For each fixed $C>0$, $P(CX\log X)=o_{\alpha,C}(X)$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{mean}, primes with $v(p)\ge L^{1/4}$ number
+$O_{\alpha,C}(X(1+\log\log L)/\log L)=o(X)$.
+There are also $O(XL^{-1/4})$ primes at most $XL^{3/4}$.
+For the remainder define $\vartheta_p\in[0,\pi]$ by
+$t_p=2\sqrt p\cos\vartheta_p$. Then
+\[
+ \sin^2\vartheta_p=\frac{Nv(p)^2}{4p}\le\tfrac12 L^{-1/4}.
+\]
+These angles lie in two endpoint intervals of length
+$O(L^{-1/8})$, of total Sato--Tate measure $O(L^{-3/8})$
+since $d\mu_{\rm ST}=(2/\pi)\sin^2 t\,dt$.
+
+By modularity \cite{BCDT}, $E$ corresponds to a non-CM newform
+of weight two, trivial character and fixed conductor $N_E$.
+Thorner's unconditional effective Sato--Tate theorem
+\cite[Theorem 1.1, (1.3)]{Th} gives uniformly for intervals
+$I\subseteq[0,\pi]$
+\[
+ \left|\#\{p\le W:p\nmid N_E,\ \vartheta_p\in I\}
+       -\mu_{\rm ST}(I)\pi(W)\right|
+ \ll \pi(W)\frac{\log(2N_E\log W)}{\sqrt{\log W}} .
+\]
+Here the angles at all good reduction primes are defined by
+the same trace formula. Applying this twice bounds the remaining
+count by $O_{\alpha,C}(X(L^{-3/8}+L^{-1/2}\log L))=o(X)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{B}]
+Set $Y=W$ and $Z=X^{6/5}$, so $Y<Z$ for sufficiently large $X$.
+Proposition~\ref{ordinarycount} in \eqref{loss} leaves all but
+$o_{\alpha,C}(X)$ discriminants. Theorem~\ref{C} and the Hall
+argument in the proof of Theorem~\ref{A} lose only
+$O_\alpha(X^{9/10}L^{1/3})$ more.
+\end{proof}
+
+\subsection{Effectivity}
+The argument is unconditional. The derivative estimate in
+\cite[Theorem E]{sep} has an ineffective constant. The passage
+to large orbits and the use of Herrero--Menares--Rivera-Letelier
+dispersal \cite[Theorem B]{HMS} in Lemma~\ref{height} also supply
+no effective threshold here. Keeping the exceptional set in
+Lemma~\ref{moment} avoids a further appeal to Siegel's theorem
+in that step. The effective prime distribution estimates do not
+make the final assertions effective.
+
+\subsection{Software Verification}\label{software}
+For the 24 fundamental discriminants in
+$[-71,-3]$, the program \texttt{scripts/verify\_certificates.py}
+isolates the integer coefficients of $H_D$ by outward-rounded
+Fourier intervals. It checks reduced numerators and ordinary traces,
+then computes the following matching sizes without a prime threshold.
+\[
+ \begin{array}{c|rrrrr}
+ \alpha & 1/2 & 5/6 & 13/7 & 1000 & 44\\ \hline
+ \text{Tested primes only} &14&24&17&21&24\\
+ \text{All prime divisors} &23&24&24&24&24
+ \end{array}
+\]
+The first row uses primes up to $200000$ and the prime $6014641$.
+After removing these factors the residual integers are pairwise
+coprime for each center. Each nonunit residual therefore contributes
+one private neighbor for matching purposes. Vertex covers of the
+same sizes certify optimality in the compressed graphs. The missing
+match at $1/2$ is forced by $H_{-3}(T)=T$.
+
+Among twelve ramified discs tested, the disc of $5$ at $13$ for
+$D=-39$ illustrates why multiplicity matters. The coefficients of
+$H_{-39}(5+T)$ in ascending order have valuations $2,2,1,1,0$.
+Its Newton polygon has one slope $-1/2$ of length four. Thus all
+four roots lie in the disc, yet none reaches depth $\log 13$.
+The program also tests commutator divisibility in sample orders,
+the cutoff inequalities and deliberately altered inputs.
+
+\begin{thebibliography}{99}
+
+\bibitem{BHK}
+Y. Bilu, P. Habegger and L. K\"uhne,
+\emph{No singular modulus is a unit},
+Int. Math. Res. Not. IMRN (2020), no. 24, 10005--10041.
+
+\bibitem{BCDT}
+C. Breuil, B. Conrad, F. Diamond and R. Taylor,
+\emph{On the modularity of elliptic curves over $\Q$:
+wild 3-adic exercises}, J. Amer. Math. Soc. \textbf{14}
+(2001), 843--939.
+
+\bibitem{Cox}
+D. A. Cox, \emph{Primes of the Form $x^2+ny^2$},
+second ed., Wiley, 2013.
+
+\bibitem{Dav}
+H. Davenport, \emph{Multiplicative Number Theory},
+third ed., revised by H. L. Montgomery, Graduate Texts in Math.
+\textbf{74}, Springer, 2000.
+
+\bibitem{Deu}
+M. Deuring, \emph{Die Typen der Multiplikatorenringe elliptischer
+Funktionenk\"orper}, Abh. Math. Sem. Univ. Hamburg
+\textbf{14} (1941), 197--272.
+
+\bibitem{Elk}
+N. D. Elkies, \emph{Distribution of supersingular primes},
+Ast\'erisque \textbf{198--200} (1991), 127--132.
+
+\bibitem{GS}
+A. Granville and K. Soundararajan,
+\emph{The distribution of values of $L(1,\chi_d)$},
+Geom. Funct. Anal. \textbf{13} (2003), 992--1028.
+Errata, ibid. \textbf{14} (2004), 245--246.
+
+\bibitem{Hab}
+P. Habegger, \emph{Singular moduli that are algebraic units},
+Algebra Number Theory \textbf{9} (2015), 1515--1524.
+
+\bibitem{Hall}
+P. Hall, \emph{On representatives of subsets},
+J. London Math. Soc. \textbf{10} (1935), 26--30.
+
+\bibitem{HMS}
+S. Herrero, R. Menares and J. Rivera-Letelier,
+\emph{There are at most finitely many singular moduli that are
+$S$-units}, Compos. Math. \textbf{160} (2024), 732--770.
+
+\bibitem{sep}
+omoriray, \emph{Uniform $p$-adic Separation of Singular Moduli,
+Truncated Orbit Averages, and Lower Bounds for Primes with
+Prescribed CM in Reduction}, preprint v4.1.0, 2026,
+\href{https://doi.org/10.5281/zenodo.25656611}{concept DOI 10.5281/zenodo.25656611}.
+
+\bibitem{avg}
+omoriray, \emph{Pointwise $p$-adic Approximation of Singular Moduli
+via $G$-Functions, Full Orbit Averages, and Sharp Thresholds for
+Transcendental Local Centers}, preprint v4.1.0, 2026,
+\href{https://doi.org/10.5281/zenodo.25683084}{concept DOI 10.5281/zenodo.25683084}.
+
+\bibitem{Ser}
+J.-P. Serre, \emph{Propri\'et\'es galoisiennes des points d'ordre
+fini des courbes elliptiques}, Invent. Math. \textbf{15}
+(1972), 259--331.
+
+\bibitem{LF}
+J.-P. Serre, \emph{Local Fields}, translated by M. J. Greenberg,
+Graduate Texts in Math. \textbf{67}, Springer, 1979.
+
+\bibitem{Sil}
+J. H. Silverman, \emph{The Arithmetic of Elliptic Curves},
+second ed., Graduate Texts in Math. \textbf{106}, Springer, 2009.
+
+\bibitem{Th}
+J. Thorner, \emph{Effective forms of the Sato--Tate conjecture},
+Res. Math. Sci. \textbf{8} (2021), Paper No. 4,
+\href{https://arxiv.org/abs/2002.10450}{arXiv:2002.10450}.
+
+\bibitem{TZ}
+J. Thorner and A. Zaman,
+\emph{A unified and improved Chebotarev density theorem},
+Algebra Number Theory \textbf{13} (2019), 1039--1068,
+\href{https://arxiv.org/abs/1803.02823v3}{arXiv:1803.02823v3 (2018)}.
+
+\end{thebibliography}
+\end{document}
