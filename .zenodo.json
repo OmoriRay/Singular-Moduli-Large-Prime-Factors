@@ -2,14 +2,14 @@
   "title": "Distinct Large Prime Divisors of Hilbert Class Polynomial Values",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
-  "publication_date": "2026-12-29",
+  "version": "3.0.0",
+  "publication_date": "2026-12-30",
   "creators": [
     {
       "name": "omoriray"
     }
   ],
-  "description": "Fix a rational number alpha that is not a singular modulus. For any Y = o(X (log X)^(8/5) (log log X)^(6/5)), all but o(X) negative fundamental discriminants in X < |D| <= 2X admit distinct prime divisors above Y of the reduced numerators of H_D(alpha). A single injection on a set of relative density one gives primes whose ratios to |D| (log |D|)^(8/5) log log |D| tend to infinity. The proof uses local quaternion lattices, abelian extensions of torsion line fields, effective Sato-Tate estimates and summable collision bounds. The results are unconditional and ineffective. omoriray is the sole responsible author. OpenAI Codex assisted with proof development, source checks, English drafting and revision, and computational verification. Section 1.1 describes the methodology and the limits of the finite checks.",
+  "description": "Fix a rational number alpha that is not a singular modulus. For any Y = o(X (log X)^(5/2)/(log log X)^3), all but o(X) negative fundamental discriminants with X < |D| <= 2X admit distinct prime divisors above Y of the reduced numerators of H_D(alpha). A single injection on a set of relative density one gives p_D (log log N)^4/(N (log N)^(5/2)) tending to infinity for N = |D|. These bounds use preprint results of Cureton and Thorner and of Frei, Sofos and Widmer, or alternatively Dedekind GRH. A separate classical argument retains the exponent 8/5 without these inputs. omoriray is the sole responsible author. OpenAI Codex assisted with proof development, source checks, English drafting and revision, and computational verification. Section 1.1 describes the methodology and the limits of the finite checks.",
   "keywords": [
     "singular moduli",
     "Hilbert class polynomials",

@@ -8,9 +8,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Distinct Large Prime Divisors of Hilbert Class Polynomial Values';
-const version = '2.0.0';
-const date = 'December 29, 2026';
-const isoDate = '2026-12-29';
+const version = '3.0.0';
+const date = 'December 30, 2026';
+const isoDate = '2026-12-30';
 const author = 'omoriray';
 
 function checkTree(dir) {
@@ -110,7 +110,7 @@ function checkPaper(path) {
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles, [title]);
-  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), ['Local research draft based on v' + version]);
+  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
   assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
   assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
   const pdf = path.replace(/\.tex$/, '.pdf');
