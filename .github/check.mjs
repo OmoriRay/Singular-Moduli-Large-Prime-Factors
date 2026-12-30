@@ -41,6 +41,16 @@ function pages(pdf, byline) {
   return content;
 }
 
+const shallowParameters = [
+  ['Use $k=7$ in the graph', 'Use $k=3$ in the graph'],
+  ['moment order nine', 'moment order seven'],
+  ['2m-1\\ge3m/4', '2m-1\\ge3m']
+];
+
+function checkShallow(proof) {
+  for (const [term] of shallowParameters) assert(proof.includes(term), 'Missing ' + term);
+}
+
 function checkPaper(path) {
   const src = read(path);
   assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github/i, 'Infrastructure in ' + path);
@@ -62,10 +72,11 @@ function checkPaper(path) {
   assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D']);
   for (const label of ['assignment', 'aggregate', 'defect', 'ordinary', 'layers', 'comm',
     'forms', 'branch', 'filtration', 'load', 'two', 'budget', 'moment', 'weight', 'balance',
-    'lines', 'different', 'split', 'sieve', 'angles', 'ordinarycount', 'chance', 'global']) {
+    'lines', 'different', 'split', 'sieve', 'angles', 'ordinarycount', 'chance', 'global',
+    'shallow', 'scalar', 'cubicsplit', 'ordinarystrong', 'strongloss']) {
     assert(labels.includes(label), 'Missing result ' + label + ' in ' + path);
   }
-  for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall']) {
+  for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall', 'CT', 'FSW']) {
     assert(cites.includes(key), 'Missing reference ' + key + ' in ' + path);
   }
   assert.match(tex, /\\subjclass\[2020\]\{Primary 11G15,/);
@@ -77,14 +88,29 @@ function checkPaper(path) {
   assert.match(tex, /X\^\{9\/10\}L\^\\eps/);
   assert.match(tex, /p\^\{2m-1\}\\mid\\nrd\[x,y\]/);
   assert.match(tex, /X\/L\^\{1-\\eps\}\+\\pi\(Y\)/);
-  assert.match(tex, /H\(X\)=XL\^\{8\/5\}J\^\{6\/5\}/);
+  assert.match(tex, /H_0\(X\)=XL\^\{8\/5\}J\^\{6\/5\}/);
+  const shallow = tex.split('\\label{shallow}')[1].split('\\end{proof}')[0];
+  checkShallow(shallow);
+  for (const [term, mutant] of shallowParameters) {
+    assert.throws(() => checkShallow(shallow.replace(term, mutant)), {message: 'Missing ' + term});
+  }
+  const statements = [String.raw`H(X)=XL^{5/2}/J^3`,
+    String.raw`P(Y)+O_\alpha(XJ/L^{9/8})`,
+    String.raw`X/L^{2\eps/5}`, String.raw`p_D(\log\log|D|)^4`,
+    String.raw`q\le3L^{5/4}`, String.raw`W^{31/32}L`, String.raw`W/(Lq^3)`,
+    String.raw`V=U^{3/10}`, String.raw`\frac{\kappa\sqrt L}{J}`,
+    String.raw`\cite[Theorem 1.1]{CT}`, String.raw`\cite[Theorem 1.1]{FSW}`,
+    String.raw`\cite[(1.3)]{TZ}`, String.raw`\cite[Proposition 2.1]{Th}`];
+  for (const statement of statements) assert(tex.includes(statement), 'Missing ' + statement);
+  assert.equal(tex.split('X/L+XR^{2/5}/L+XRJ^3/L^{5/2}').length, 3,
+    'Theorem B and the ordinary prime estimate must agree');
   assert.match(tex, /Y=XL\^\{8\/5\}J/);
   assert.match(tex, /V=U\^\{3\/8\}J\^\{-1\/4\}/);
   assert.match(tex, /\\usepackage\[[^\]]*\bhypertexnames=false\b[^\]]*\]\{hyperref\}/);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles, [title]);
-  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
+  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), ['Local research draft based on v' + version]);
   assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
   assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
   const pdf = path.replace(/\.tex$/, '.pdf');
@@ -139,6 +165,11 @@ assert.equal(readme[0], '# ' + title);
 assert(readme[2].includes('https://doi.org/10.5281/zenodo.25656611'));
 assert(readme[2].includes('https://doi.org/10.5281/zenodo.25683084'));
 assert(readme.some(line => line.includes('OpenAI Codex')));
+for (const statement of ['2610.00200v2', '2610.18491v2', 'Dedekind GRH',
+  'H(X)=XL^{5/2}/J^3', 'H_0(X)=XL^{8/5}J^{6/5}', 'XR^{2/5}/L+XRJ^3/L^{5/2}']) {
+  assert(main.source.includes(statement) && readme.some(line => line.includes(statement)),
+    'Check manuscript and README for ' + statement);
+}
 assert.equal(readme[4], 'Version ' + version + ', ' + date + '.');
 assert.equal(readme[6], '**Sole responsible author** ' + author);
 assert(readme[8].includes('https://doi.org/10.5281/zenodo.25741736'));

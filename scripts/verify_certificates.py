@@ -459,6 +459,15 @@ def ratio_products(q, ratios):
             check(ratios[a*u % q, c*w % q] == x*y % q, "ratio product")
 
 
+def scalar_quotient(q, units, order, kernel):
+    check(kernel == {(a, 0, a) for a in units}, "scalar kernel at full level")
+    degree = F(q**3)
+    for p in primes_to(q):
+        if q % p == 0:
+            degree *= 1-F(1, p*p)
+    check(order == degree*len(kernel), "projective degree")
+
+
 def torsion_tests():
     cases = 0
     for q in range(1, 25):
@@ -489,6 +498,13 @@ def torsion_tests():
             stabilizer_sizes(order, psi*d, kernel, units, fibers)
             reject("line index", stabilizer_sizes, order, psi*d+1, kernel, units, fibers)
             reject("ratio kernel", stabilizer_sizes, order, psi*d, kernel+1, units, fibers)
+            if d == q:
+                full = {(a, b, c) for a, b, c in triangular
+                        if b % d == 0 and ratios[a, c] == 1 % q}
+                scalar_quotient(q, units, order, full)
+                reject("projective degree", scalar_quotient, q, units, order+1, full)
+                if q > 1:
+                    reject("shear", scalar_quotient, q, units, order, full | {(1, 1, 1)})
             cases += 1
     check(cases == 84, "stabilizer coverage")
     print(f"{cases} line-pair stabilizers through modulus 24")
@@ -553,6 +569,47 @@ def endpoint_exponents(u, j, log_power, iterated, collision):
           "cross-block collisions")
 
 
+def shallow_exponents(graph_k, moment, layer, prime_power):
+    r = F(1, 1)/(1+graph_k)
+    check(r == layer == F(1, 8), "depth and class cutoffs")
+    check(layer+prime_power == F(7, 8) < 1, "shallow weight per class")
+    check(1-prime_power+1-r == moment*r == F(9, 8), "tail and small classes")
+    theta = F(6, 5)
+    check(max(F(1, 2)+theta*prime_power, 1+theta/4) == F(7, 5) < F(3, 2),
+          "excess and lattice costs")
+    check(F(3, 2)-theta/2 == F(9, 10) < 1, "Hall defect")
+
+
+def strong_exponents(degree, sigma, u, cap_l, cap_j, threshold_l, threshold_j, global_j):
+    # Exponents of L and J in m, then in the three decay exponents.
+    check((cap_l, cap_j) < (F(1, 2), -F(1, 2)), "Thorner range for 4m")
+    first = (1-cap_l, -cap_j)
+    middle = (1-2*cap_l, -2*cap_j-1)
+    last = ((1-cap_l)/2, -cap_j/2)
+    check(first > (0, 1) and last > (0, 1) and middle == (0, 1),
+          "two superlinear decays and one tunable multiple of J")
+    check(2*cap_l-5 <= -4, "quadratic prefactor after exponential decay")
+    check(degree == 3 and 1-sigma == F(31, 32), "identity-class error")
+    q_power = threshold_l/2
+    check(q_power == F(5, 4) and 2+degree*q_power == F(23, 4),
+          "relative splitting error")
+    tail = 1-(degree-1)*u
+    angle = 1+3*(u-F(1, 2))
+    check(tail == angle == F(2, 5), "balanced block powers")
+    check((cap_l/(F(1, 2)-u), cap_j/(F(1, 2)-u)) == (F(5, 2), -5),
+          "cap transition")
+    check(threshold_l*tail == 1 and threshold_j*tail == -F(6, 5),
+          "uncapped cost at endpoint")
+    check((threshold_l-1-3*cap_l, threshold_j-3*cap_j) == (0, 0),
+          "cap cost is order X at endpoint")
+    check(threshold_j-F(1, 2)-global_j == F(1, 2), "global gain")
+    check(global_j*tail < global_j-3*cap_j == -1, "one extra log-log factor")
+    for eps in (F(1, 100), F(5, 4), F(249, 100), F(5, 2)):
+        rate = tail*eps
+        check(rate == 1-(threshold_l-eps)*tail <= 1, "fixed epsilon rate")
+        check(1+3*cap_l-(threshold_l-eps) > rate, "cap term absorbs log powers")
+
+
 def main():
     polys = {D: hilbert(D) for D in range(-3, -72, -1) if fundamental(D)}
     check(len(polys) == 24 and {len(H)-1 for H in polys.values()} ==
@@ -579,12 +636,16 @@ def main():
         reject("balance", balance, t)
     torsion_tests()
     chebyshev_tests()
-    exponents = [F(3, 8), -F(1, 4), F(8, 5), F(6, 5), F(9, 10)]
-    endpoint_exponents(*exponents)
-    for i in range(len(exponents)):
-        altered = exponents.copy()
-        altered[i] += F(1, 100)
-        reject("exponents", endpoint_exponents, *altered)
+    classical = [F(3, 8), -F(1, 4), F(8, 5), F(6, 5), F(9, 10)]
+    strong = [3, F(1, 32), F(3, 10), F(1, 2), -1, F(5, 2), -3, -4]
+    shallow = [7, 9, F(1, 8), F(3, 4)]
+    for test, exponents in [(endpoint_exponents, classical), (shallow_exponents, shallow),
+                            (strong_exponents, strong)]:
+        test(*exponents)
+        for i in range(len(exponents)):
+            altered = exponents.copy()
+            altered[i] += F(1, 100)
+            reject(test.__name__, test, *altered)
     print("Rejected: " + ", ".join(f"{k}={v}" for k, v in mutations.items()))
     print(f"PASS: {checks} assertions, {mutations.total()} mutations rejected")
 

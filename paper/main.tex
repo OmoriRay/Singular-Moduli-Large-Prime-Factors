@@ -30,7 +30,7 @@
 \DeclareMathOperator{\Li}{Li}
 \title[Large prime divisors of class polynomial values]{Distinct Large Prime Divisors of Hilbert Class Polynomial Values}
 \author{omoriray}
-\date{December 29, 2026 (v2.0.0)}
+\date{Local research draft based on v2.0.0}
 \subjclass[2020]{Primary 11G15, 11G05; Secondary 11N05, 11R52, 05C70}
 \keywords{Singular moduli, Hilbert class polynomials, large prime divisors,
 supersingular primes, Frobenius, matchings}
@@ -40,11 +40,15 @@ Fix a rational number $\alpha$ that is not a singular modulus.
 On a single set of negative fundamental discriminants of relative
 density one we choose pairwise distinct prime divisors of the reduced
 numerators of $H_D(\alpha)$. Their ratios to
-$|D|(\log|D|)^{8/5}\log\log|D|$ tend to infinity. In a dyadic
+$|D|(\log|D|)^{5/2}/(\log\log|D|)^4$ tend to infinity. In a dyadic
 interval of scale $X$ we allow any threshold of smaller order than
-$X(\log X)^{8/5}(\log\log X)^{6/5}$. We count ordinary primes by
-abelian extensions of fields of torsion lines and a fourth power
-of a Chebyshev polynomial. A quaternion lattice estimate bounds
+$X(\log X)^{5/2}/(\log\log X)^3$. These bounds use recent preprints
+of Cureton and Thorner and of Frei, Sofos and Widmer on Dedekind
+zeta functions and prime splitting. They also follow independently
+under Dedekind GRH. A classical argument gives the dyadic scale
+$X(\log X)^{8/5}(\log\log X)^{6/5}$. We combine scalar Frobenius
+conditions with a fourth power of a Chebyshev polynomial.
+A quaternion lattice estimate bounds
 the supersingular contribution, and a summable collision estimate
 makes the choices compatible across scales.
 \end{abstract}
@@ -63,8 +67,11 @@ with a common lower bound on the representatives. The distinctness
 condition matters because a single supersingular reduction can occur
 for many different CM fields.
 
-Put $L=\log X$, $J=\log L$ and $H(X)=XL^{8/5}J^{6/5}$ for large
-$X$. Thresholds are nonnegative. The first estimate is useful
+For large $X$ put $L=\log X$, $J=\log L$ and
+\[
+ H(X)=XL^{5/2}/J^3,\qquad H_0(X)=XL^{8/5}J^{6/5}.
+\]
+Thresholds are nonnegative. The first estimate is useful
 without any effective equidistribution of Frobenius angles.
 
 \begin{theorem}\label{A}
@@ -80,15 +87,35 @@ In particular the omission count is $o(X)$ by taking $\eps<1$.
 \end{theorem}
 
 \begin{theorem}\label{B}
-Uniformly for $0\le Y\le H(X)$ one can achieve \eqref{assignment}
-with
+Uniformly for $0\le Y\le H(X)$, put
+$R=\max(1,Y/X)$. There is an injection satisfying \eqref{assignment}
+with omission count
+\begin{equation}\label{strongloss}
+ |\calF(X)\setminus\calF_0(X)|
+ \ll_\alpha X/L+XR^{2/5}/L+XRJ^3/L^{5/2}.
+\end{equation}
+Thus $Y=o(H(X))$ costs $o(X)$ omissions, and
+$Y=XL^{5/2}/J^4$ costs $O_\alpha(X/J)$. For fixed
+$0<\eps\le5/2$, $Y=XL^{5/2-\eps}$ costs
+$O_{\alpha,\eps}(X/L^{2\eps/5})$.
+
+The classical alternative, uniform for $0\le Y\le H_0(X)$, gives
 \[
  |\calF(X)\setminus\calF_0(X)|
  \ll_\alpha X/\sqrt L+X(Y/X)^{5/8}/(LJ^{3/4}).
 \]
-Thus $Y=o(H(X))$ costs $o(X)$ exceptions, and
+Here $Y=o(H_0(X))$ costs $o(X)$ omissions, and
 $Y=XL^{8/5}J$ costs $O_\alpha(X/J^{1/8})$.
 \end{theorem}
+
+The stronger parts of Theorems~\ref{B} and~\ref{D} are unconditional
+consequences of the results stated in the recent preprints
+\cite{CT,FSW}. The zero-free hypothesis in \cite{FSW} is supplied
+by \cite{CT}. We use their written statements and make no claim
+of equivalence with any Lean formalization. Alternatively, GRH for
+Dedekind zeta functions alone suffices without either preprint.
+Theorems~\ref{A} and~\ref{C} and both classical alternatives use
+neither preprint and require no GRH.
 
 \subsection{Methodology and AI Assistance Disclosure}
 % BEGIN_DISCLOSURE
@@ -162,8 +189,12 @@ satisfying $p_D\mid U_D$, $p_D>Y_j$ on $\calF_\infty\cap\calF(X_j)$
 and
 \begin{equation}\label{global}
  \lim_{\substack{|D|\to\infty\\ D\in\calF_\infty}}
- \frac{p_D}{|D|(\log|D|)^{8/5}\log\log|D|}=\infty .
+ \frac{p_D(\log\log|D|)^4}{|D|(\log|D|)^{5/2}}=\infty .
 \end{equation}
+One may also require $p_D/Y_j\to\infty$ along blocks with $Y_j>0$.
+The classical alternative has the same conclusions for
+$Y_j=o(H_0(X_j))$ with \eqref{global} replaced by
+$p_D/(|D|(\log|D|)^{8/5}\log\log|D|)\to\infty$.
 \end{theorem}
 
 Our use of maximal orders is essential both for ordinary uniqueness
@@ -790,8 +821,64 @@ For $Y\le X$ use $\pi(X)\ll X/L$ and for $X<Y=o(XL)$ use
 $\pi(Y)\ll Y/L=o(X)$.
 \end{proof}
 
+\begin{lemma}[Removing shallow contributions]\label{shallow}
+For $\theta=6/5$ and $0\le Y\le Z$, there is a matching
+satisfying \eqref{assignment} with at most
+\[
+ P(Y)+O_\alpha(XJ/L^{9/8})
+\]
+omissions. In particular $P(Y)\le\pi(Y)$ sharpens the error term
+of Theorem~\ref{A} without using any distribution of ordinary primes.
+\end{lemma}
+\begin{proof}
+Use $k=7$ in the graph, so $r=L^{1/8}$. Apply
+Lemma~\ref{moment} with moment order nine and $s=r$ to discard
+$O(X/L^{9/8})$ small classes. For the weight test in
+\eqref{retained} put $m=\lceil r\rceil$. Ignore $p\mid b$ by
+\eqref{num}. At each supersingular
+residue in \eqref{bad} with $p\le L$, set aside the first
+$\delta_e m\log p$ of each root's depth, or its entire depth
+if smaller. Here $\delta_e=1$ for $p\in\calS$ and only finitely
+many other primes occur. By \eqref{elkies} the amount set aside
+for each $D$ is
+\[
+ \ll_\alpha h m J(1+L^{3/4})=o(hL).
+\]
+Thus a failure of the weight test still requires at least
+$chL/4$ in the remaining weight.
+
+We bound that remainder over the whole block. As in
+Proposition~\ref{budget}, the excess above $10\log N$ and the
+ordinary residues in $\calB$ cost $O_\alpha(X^{7/5}L^2)$.
+At a supersingular residue with $p\le L$ the number of roots
+reaching the chosen depth is
+\[
+ \ll_\alpha 1+X+X^{3/2}2^{-3m/4}.
+\]
+Indeed use \eqref{load} and Lemma~\ref{layers} at good primes
+($2m-1\ge3m/4$), and the count in the proof of
+Lemma~\ref{wild} at the fixed excluded primes. Charging the
+full cap to each such root costs in total
+$O_\alpha(L^{7/4}(1+X+X^{3/2}2^{-3m/4}))$.
+For $p>L$ use the last estimate of Proposition~\ref{budget}
+with the sum restricted to that tail. Partial summation in
+\eqref{elkies} gives
+\[
+ \sum_{p\in\calS,\ p>L}\frac{\log p}{p}\ll_\alpha J L^{-1/4}.
+\]
+Hence this part costs
+$O_\alpha(LZ^{3/4}+LXZ^{1/4}+X^{3/2}J L^{-1/4})$.
+The last term absorbs all the preceding costs since
+$m/J\to\infty$. Each failure among the remaining classes costs
+at least $c\sqrt X L/(4r)$, so we lose
+$O_\alpha(XJ/L^{9/8})$ members. Ordinary deletions cost at
+most $P(Y)$ by Lemma~\ref{ordinary}. The graph and
+\eqref{weight} are unchanged, so the Hall argument adds only
+$O_\alpha(X^{9/10}r)$, absorbed in the stated error.
+\end{proof}
+
 \section{Ordinary primes near the endpoints}\label{endpoint}
-In this section $X\le W\le 2H(X)$, so $\log W\sim L$. At
+In this section $X\le W\le 2XL^{5/2}$, so $\log W\sim L$. At
 any good ordinary prime define $v(p)$ to be the index of the
 Frobenius order in the geometric endomorphism ring. This agrees
 with \eqref{index} at the primes counted by $P(W)$.
@@ -900,6 +987,60 @@ rational prime under consideration contributes $n$ ideals.
 This proves \eqref{split}.
 \end{proof}
 
+The scalar criterion and cubic degree are standard for projective
+division fields. See \cite[(4), (8), (9)]{CF} and
+\cite[Corollary 2]{CJ}. We use them to bound the ordinary primes
+available to the matching problem.
+
+\begin{lemma}[Complete splitting in the scalar field]\label{scalar}
+For $d=q$, the field $M=M_{q,q}$ is Galois over $\Q$, with
+\[
+ h_q=[M:\Q]\asymp_\alpha q^3,\qquad
+ h_q^{-1}\log|\Delta_M|\ll_\alpha\log^2(2q).
+\]
+Using \cite{CT,FSW}, uniformly for $1\le q\le3L^{5/4}$,
+\begin{equation}\label{cubicsplit}
+ \#\{p\le W:\ p\text{ good ordinary},\ q\mid v(p)\}
+ \ll_\alpha W/(Lq^3).
+\end{equation}
+The same estimate follows independently from GRH for $\zeta_M$.
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lines}, $d=q$ forces $b=0$ modulo $q$, so the
+ratio kernel consists exactly of the scalars in $G_q$. It is
+central and hence normal. The degree follows from \eqref{degrees}
+and $\psi(q)q\varphi(q)=q^3\prod_{\ell\mid q}(1-\ell^{-2})$
+with prime indices. The different estimate for $M$ in that proof
+gives the discriminant bound. Every prime on the left of
+\eqref{cubicsplit} splits completely in $M$.
+
+For fixed $0<\sigma\le1/2$ suppose $\zeta_M$ has no zeros in
+$\Re s>1-\sigma$. Apply Frei, Sofos and Widmer
+\cite[Theorem 1.1]{FSW} over $\Q$ to the identity class in
+$\operatorname{Gal}(M/\Q)$. The count of unramified rational
+primes splitting completely is
+\[
+ \frac{\Li(W)}{h_q}
+ +O\left(\frac{W^{1-\sigma}}{h_q}
+ \log\bigl(|\Delta_M|^{1/\sigma}W^{h_q}\bigr)\right).
+\]
+Cureton and Thorner \cite[Theorem 1.1]{CT} give this zero-free
+half-plane for every number field with $\sigma=1/32$ (the pole
+at one is harmless). Since $\log^2(2q)\ll J^2=o(L)$, the error
+is $O_\alpha(W^{31/32}L)$. Relative to $W/(Lq^3)$ it is
+$O_\alpha(X^{-1/32}L^{23/4})=o(1)$.
+
+Alternatively, under GRH for $\zeta_M$ use classical Chebotarev
+as recorded in \cite[(1.3)]{TZ}. For $M\ne\Q$ the required
+lower bound on $W$ holds since
+$\log|\Delta_M|\ll_\alpha L^{15/4}J^2$ and hence
+$(\log|\Delta_M|)^2(\log\log|\Delta_M|)^4=o(X)$.
+The identity class then gives error
+$O(\sqrt W\log(|\Delta_M|W^{h_q})/h_q)=O_\alpha(\sqrt W L)$.
+For $M=\Q$ the degree bound makes $q$ bounded and the elementary
+prime bound suffices. This proof needs no Artin hypothesis.
+\end{proof}
+
 \begin{lemma}[Small divisors]\label{sieve}
 Set $T=L^{1/10}$ and $d(q)=\max\{d\mid q:d\le T\}$.
 For $L^{3/16}J^{-1/4}\ll V\le M\le L$,
@@ -924,11 +1065,11 @@ $\ll\sum_{d<\sqrt T}1/(Ad^2J)\ll1/(AJ)$. Sum geometrically.
 
 \begin{lemma}[Endpoint angles]\label{angles}
 Define $t_p=2\sqrt p\cos\vartheta_p$, $0\le\vartheta_p\le\pi$.
-For $0<\eta$ with $\eta^{-1}\ll L^{1/4}$,
+For every $\eta>0$,
 \begin{equation}\label{endpointcount}
  \#\{p\le W:\ p\text{ good},\
  \min(\vartheta_p,\pi-\vartheta_p)\le\eta\}
- \ll_\alpha (W/L)\eta^3 .
+ \ll_\alpha (W/L)(\eta^3+J^3/L^{3/2}).
 \end{equation}
 \end{lemma}
 \begin{proof}
@@ -947,35 +1088,75 @@ $\pi/(2(m+1))$ of either endpoint.
 
 By modularity \cite{BCDT} our non-CM curve gives a non-CM
 newform of weight two, trivial character and level $N_E$.
-For $R=\log W$ and
-$1\le j\le c_{11}\sqrt{R/\log(2N_E R)}$,
+For $B=\log W$ and
+$1\le j\le c_{11}\sqrt{B/\log(2N_E B)}$,
 Thorner \cite[Proposition 2.1]{Th} gives
 \begin{align*}
  &\left|\sum_{p\le W,\ p\nmid N_E}
        U_j(\cos\vartheta_p)\log p\right|\\
- &\qquad\ll j^2 W\left(e^{-R/(c_9j)}
- +e^{-c_{10}R/(j^2\log(2N_E j))}+e^{-c_{10}\sqrt{R/j}}\right).
+ &\qquad\ll j^2 W\left(e^{-B/(c_9j)}
+ +e^{-c_{10}B/(j^2\log(2N_E j))}+e^{-c_{10}\sqrt{B/j}}\right).
 \end{align*}
-For small $\eta$ choose $m+1=\lfloor\pi/(2\eta)\rfloor$.
-Then $4m\ll L^{1/4}$ lies in range and each nonconstant
-sum is $O_\alpha(WL^{-3})$, since even the smallest decay
-exponent grows faster than $\log L$. Sum $F_m$ with logarithmic
-weights over all primes of good reduction. Positivity of the
-coefficients and their weighted sum give
-$O_\alpha(W((m+1)^{-3}+L^{-3}))$. Above $\sqrt W$ divide
-by $\tfrac12\log W$ and below it count trivially. This proves
-\eqref{endpointcount}, the case of $\eta$ bounded below following
-from the prime bound.
+For $0<\eta\le1/2$ choose a small fixed $\kappa>0$ and set
+\[
+ m+1=\left\lfloor\min\left\{\frac{\pi}{2\eta},
+                         \frac{\kappa\sqrt L}{J}\right\}\right\rfloor .
+\]
+Then $4m\le4\kappa\sqrt L/J=o(\sqrt{L/J})$, inside the stated
+range. For $1\le j\le4m$ we have $\log(2N_E j)\le J$ eventually.
+The three positive quantities in the negative exponents are at least
+\[
+ \frac{\sqrt L J}{4c_9\kappa},\qquad
+ \frac{c_{10}J}{16\kappa^2},\qquad
+ \frac{c_{10}L^{1/4}\sqrt J}{2\sqrt\kappa},
+\]
+respectively. Take $c_{10}/(16\kappa^2)\ge5$. All three are then
+at least $5J$ eventually, so even with $j^2\ll L$ each sum is
+$O_\alpha(WL^{-4})$. Sum $F_m$ over $p\le W$ with $p\nmid N_E$
+and weights $\log p$, a nonnegative majorant up to a constant
+on the desired primes. Since $\sum c_j/(m+1)^4\le1$, the
+prime bound for the constant term gives a total
+$O_\alpha(W((m+1)^{-3}+L^{-4}))$. Above $\sqrt W$ divide by
+$B/2$ and below it count trivially. Now
+$(m+1)^{-3}\ll\eta^3+J^3/L^{3/2}$, proving \eqref{endpointcount}.
+For larger $\eta$ use the prime bound. In particular the original
+cubic estimate holds when $\eta^{-1}\ll L^{1/4}$.
 \end{proof}
 
 \begin{proposition}\label{ordinarycount}
-Uniformly for $0\le Y\le H(X)$,
+Using \eqref{cubicsplit}, uniformly for $0\le Y\le XL^{5/2}$
+with $R=\max(1,Y/X)$,
+\begin{equation}\label{ordinarystrong}
+ P(Y)\ll_\alpha X/L+XR^{2/5}/L+XRJ^3/L^{5/2}.
+\end{equation}
+Independently, for $0\le Y\le H_0(X)$,
 \[
  P(Y)\ll_\alpha X/\sqrt L+X(Y/X)^{5/8}/(LJ^{3/4}).
 \]
 \end{proposition}
 \begin{proof}
-Count up to $X\sqrt L$ trivially by the prime bound. Use blocks
+For \eqref{ordinarystrong} count up to $X$ by the prime bound.
+Take blocks $XU<p\le W=2XU$, starting at $U=1$ and doubling
+while $U<R$. By \eqref{index} each supporting prime has
+$v(p)\le2\sqrt{2U}\le3L^{5/4}$. Put $V=U^{3/10}$.
+For $v(p)\ge V$ apply \eqref{cubicsplit} with $q=v(p)$ and sum
+the bounds, at cost
+\[
+ \ll_\alpha \frac WL\sum_{q\ge V}q^{-3}
+ \ll_\alpha \frac W{LV^2}.
+\]
+For $v(p)<V$ we have
+$\sin^2\vartheta_p=Nv(p)^2/(4p)\le V^2/(2U)$.
+Thus the distance to an endpoint is at most $2V/\sqrt U$.
+Lemma~\ref{angles} costs
+\[
+ \ll_\alpha \frac WL\left((V/\sqrt U)^3+J^3/L^{3/2}\right).
+\]
+Since $V^{-2}=(V/\sqrt U)^3=U^{-3/5}$, summing the two
+geometrically increasing costs gives \eqref{ordinarystrong}.
+
+For the classical estimate count up to $X\sqrt L$ by the prime
+bound. Use blocks
 $XU<p\le W=2XU$ starting at $U=\sqrt L$ and doubling while
 $U<Y/X$. In each put
 \[
@@ -993,30 +1174,56 @@ $O_\alpha(XU^{5/8}/(LJ^{3/4}))$. Summing geometrically proves
 the assertion.
 \end{proof}
 
+\paragraph{Range of the estimates.}
+In the first argument $V=U^a$ gives powers $1-2a$ and $3a-1/2$
+of $U$ before the degree cap. Their maximum is minimized uniquely
+at $a=3/10$. The cap becomes relevant at $U\asymp L^{5/2}/J^5$.
+In fact to make the middle exponential in the stated Thorner
+bound save a fixed power of $L$ at $j=4m$ one needs
+$m^2\log(2N_E m)\ll L/J$, hence $m\ll\sqrt L/J$
+(split at $m=L^{1/4}$). At $Y=H(X)$ the second term in
+\eqref{ordinarystrong} is $X/J^{6/5}$ but the third is $X$.
+Thus this use of the individual estimates does not give a
+little-oh conclusion at that endpoint. This is no assertion
+of optimality for the primes themselves.
+
 \begin{proof}[Proof of Theorem~\ref{B}]
-Use $k=1$, $\theta=6/5$ in \eqref{loss} and the Hall argument
-for Theorem~\ref{A}, since $H(X)<Z$ eventually. The defect
-$O_\alpha(X^{9/10}\sqrt L)$ is absorbed by $X/\sqrt L$.
-Apply Proposition~\ref{ordinarycount} and observe that the
-second term is $X(Y/H(X))^{5/8}$.
+Take $\theta=6/5$, so $H_0(X)<H(X)<Z$ eventually.
+The error in Lemma~\ref{shallow} is $o(X/L)$, so
+\eqref{ordinarystrong} gives
+\eqref{strongloss}. For $Y\le H(X)$ the middle term of
+\eqref{strongloss} is at most $X/J^{6/5}$ and the last is
+$X\max(X,Y)/H(X)$, equal to $X/J$ at $Y=H(X)/J$.
+For $Y=XL^{5/2-\eps}$ with
+$0<\eps\le5/2$ the middle term is $X/L^{2\eps/5}$ and
+the last is $XJ^3/L^\eps=o(X/L^{2\eps/5})$.
+For the classical alternative use the second estimate of
+Proposition~\ref{ordinarycount}, whose threshold term equals
+$X(Y/H_0(X))^{5/8}$.
 \end{proof}
 
 \section{One injection across scales}\label{scales}
 \begin{proof}[Proof of Theorem~\ref{D}]
-For large $j$ replace the prescribed threshold by
+Write $H_*=H$ or $H_*=H_0$ according to the assertion being proved.
+With $J_j=\log\log X_j$, increase the prescribed threshold to
 \[
- \max\{Y_j,X_j(\log X_j)^{8/5}(\log\log X_j)^{11/10}\}=o(H(X_j)).
+ \widehat Y_j=\max\{\sqrt{Y_j H_*(X_j)},H_*(X_j)/\sqrt{J_j}\}
+ =o(H_*(X_j)).
 \]
-Discard finitely many initial blocks. In each
-remaining block use $\calG(Y_j,(2X_j)^{6/5})$ for the increased
-threshold and $k=1$, writing $s(A)=\sqrt{\log A}$ for the
+For the classical assertion use $J_j^{1/10}$ in place of
+$\sqrt{J_j}$. In either case $\widehat Y_j\ge Y_j$ eventually
+and $\widehat Y_j/Y_j\to\infty$ when restricted to positive $Y_j$.
+Discard finitely many initial blocks. In each remaining block
+use $\calG(\widehat Y_j,(2X_j)^{6/5})$
+and $k=1$, writing $s(A)=\sqrt{\log A}$ for the
 value of $r$ at scale $A$. The factor $2$ ensures that a retained
 supersingular edge satisfies $p>N^{6/5}$ throughout the block.
 The proofs of \eqref{loss} and \eqref{weight} apply unchanged.
 Indeed $(2X_j)^{6/5}\le X_j^{5/4}$ eventually, so monotonicity
 and Proposition~\ref{budget} at $5/4$ give the needed aggregate.
-Thus Proposition~\ref{ordinarycount} leaves only $o(X_j)$
-omissions per block. We make choices before any Hall deletions.
+By \eqref{loss} with $k=1$ and the corresponding estimate of
+Proposition~\ref{ordinarycount} we lose only $o(X_j)$ members
+per block. We make choices before any Hall deletions.
 
 Call an edge strong if it is ordinary, or if it is supersingular
 and either $p>N^3$ or some root has depth at least $2\log p$.
@@ -1083,8 +1290,12 @@ finite sum. Keep only the first occurrence of each prime, losing
 at most $C_j=o(2^j)$ members in block $j$. This gives a single
 injection. The losses up to any bound $B$ are $o(B)$ by summing
 the block bounds through the block containing $B$, even if
-incomplete. The family has size $\gg B$ up to $B$. The increased
-threshold and $X_j<N\le2X_j$ imply \eqref{global}.
+incomplete. The family has size $\gg B$ up to $B$. For
+$X_j<N\le2X_j$ the ratio in \eqref{global} is
+$\gg J_j^{1/2}$ by the second entry in the maximum.
+In the classical case the corresponding ratio is
+$\gg J_j^{1/5-1/10}$. The first entry gives the additional
+assertion for positive thresholds.
 \end{proof}
 
 \subsection{Effectivity}
@@ -1096,7 +1307,10 @@ Proposition~\ref{budget} uses only the effective upper half of
 \eqref{sizebounds}. Keeping $\mathcal L$ excluded makes the
 moment argument effective. The adelic index may be bounded
 effectively by \cite[Theorem 1.1]{Lom}, and the prime estimates
-in \cite{TZ,Th} are effective. For arbitrarily prescribed $Y$ or
+in \cite{TZ,Th} are effective. In the stronger argument
+\cite[Theorem 1.1]{FSW} gives an effective absolute constant
+and \cite[Theorem 1.1]{CT} supplies a numerical exponent.
+For arbitrarily prescribed $Y$ or
 $Y_j$, effective asymptotic thresholds also require an effective
 modulus of convergence in the corresponding little-$o$ condition.
 The existence argument across
@@ -1134,7 +1348,8 @@ The program also checks order closure, commutator divisibility,
 the cutoff inequalities and deliberately altered inputs.
 It enumerates stabilizers for $q\le24$ and all $d\mid q$, checks
 the ratio map and its fibers, verifies the fourth-power polynomial
-identities through $m=12$ and tests the balancing and collision
+identities through $m=12$ and tests the scalar indices, the
+degree cap, both threshold calculations and the collision
 exponents in exact rational arithmetic.
 
 \begin{thebibliography}{99}
@@ -1150,9 +1365,27 @@ C. Breuil, B. Conrad, F. Diamond and R. Taylor,
 wild 3-adic exercises}, J. Amer. Math. Soc. \textbf{14}
 (2001), 843--939.
 
+\bibitem{CF}
+A. C. Cojocaru and M. Fitzpatrick,
+\emph{The absolute discriminant of the endomorphism ring of most
+reductions of a non-CM elliptic curve is close to maximal},
+\href{https://arxiv.org/abs/2003.01253}{arXiv:2003.01253}.
+
+\bibitem{CJ}
+A. C. Cojocaru and N. Jones,
+\emph{Degree bounds for projective division fields associated to
+elliptic modules with a trivial endomorphism ring},
+\href{https://arxiv.org/abs/2002.08411}{arXiv:2002.08411}.
+
 \bibitem{Cox}
 D. A. Cox, \emph{Primes of the Form $x^2+ny^2$},
 second ed., Wiley, 2013.
+
+\bibitem{CT}
+D. Cureton and J. Thorner,
+\emph{Report: A quasi-Riemann hypothesis for Dedekind zeta
+functions}, preprint (2026),
+\href{https://hexagonmath.org/pdf/2610.00200v2}{hexagon:2610.00200v2}.
 
 \bibitem{Dav}
 H. Davenport, \emph{Multiplicative Number Theory},
@@ -1167,6 +1400,12 @@ Funktionenk\"orper}, Abh. Math. Sem. Univ. Hamburg
 \bibitem{Elk}
 N. D. Elkies, \emph{Distribution of supersingular primes},
 Ast\'erisque \textbf{198--200} (1991), 127--132.
+
+\bibitem{FSW}
+C. Frei, E. Sofos and M. Widmer,
+\emph{Some applications of the quasi-Riemann hypothesis to class
+groups and small generators of number fields}, preprint (2026),
+\href{https://arxiv.org/abs/2610.18491v2}{arXiv:2610.18491v2}.
 
 \bibitem{GS}
 A. Granville and K. Soundararajan,
@@ -1227,7 +1466,7 @@ second ed., Graduate Texts in Math. \textbf{106}, Springer, 2009.
 \bibitem{Th}
 J. Thorner, \emph{Effective forms of the Sato--Tate conjecture},
 Res. Math. Sci. \textbf{8} (2021), Paper No. 4,
-\href{https://arxiv.org/abs/2002.10450}{arXiv:2002.10450}.
+\href{https://arxiv.org/abs/2002.10450v5}{arXiv:2002.10450v5}.
 
 \bibitem{TZ}
 J. Thorner and A. Zaman,
