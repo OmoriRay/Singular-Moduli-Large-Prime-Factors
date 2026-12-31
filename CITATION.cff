@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "Please cite this preprint using the author and version below."
+message: "Candidate pending independent review. The date below is the candidate date."
 title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
 authors:
   - family-names: "omoriray"
-version: "3.0.0"
-date-released: "2026-12-30"
+version: "4.0.0"
+date-released: "2026-12-31"
 keywords:
   - "singular moduli"
   - "Hilbert class polynomials"
@@ -17,7 +17,7 @@ keywords:
   - "MSC 2020 11N05"
   - "MSC 2020 11R52"
   - "MSC 2020 05C70"
-abstract: "Fix a rational number alpha that is not a singular modulus. For any Y = o(X (log X)^(5/2)/(log log X)^3), all but o(X) negative fundamental discriminants with X < |D| <= 2X admit distinct prime divisors above Y of the reduced numerators of H_D(alpha). A single injection on a set of relative density one gives p_D (log log N)^4/(N (log N)^(5/2)) tending to infinity for N = |D|. These bounds use preprint results of Cureton and Thorner and of Frei, Sofos and Widmer, or alternatively Dedekind GRH. A separate classical argument retains the exponent 8/5 without these inputs."
+abstract: "Fix a rational number alpha that is not a singular modulus. For 0 <= Y <= X (log X)^(5/2), put R = max(1,Y/X). Distinct prime divisors above Y of the reduced numerators of H_D(alpha) can be assigned to all but O_alpha(X/log X + X R^(2/5)/log X) negative fundamental discriminants with X < |D| <= 2X. The bound is o(X) for Y = o(X (log X)^(5/2)). A single injection on a set of relative density one gives p_D log log N/(N (log N)^(5/2)) tending to infinity for N = |D|. These conclusions use the written December 19 and December 11, 2026 OpenAI preprints on symmetric powers and Dedekind zeta functions, together with Thorner's Theorem 1.3. The separate v3 range divides the dyadic scale by (log log X)^3 and uses Cureton and Thorner with Frei, Sofos and Widmer, or Dedekind GRH alone. The classical argument retains exponent 8/5 without these inputs."
 preferred-citation:
   type: unpublished
   title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
@@ -25,4 +25,4 @@ preferred-citation:
     - family-names: "omoriray"
   year: 2026
   month: 12
-  notes: "Preprint v3.0.0, December 30, 2026."
+  notes: "Preprint v4.0.0 candidate, December 31, 2026. Pending independent review."

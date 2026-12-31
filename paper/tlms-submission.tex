@@ -30,7 +30,7 @@
 \DeclareMathOperator{\Li}{Li}
 \title[Large prime divisors of class polynomial values]{Distinct Large Prime Divisors of Hilbert Class Polynomial Values}
 \author{omoriray}
-\date{December 30, 2026 (v3.0.0)}
+\date{December 31, 2026 (v4.0.0 candidate)}
 \subjclass[2020]{Primary 11G15, 11G05; Secondary 11N05, 11R52, 05C70}
 \keywords{Singular moduli, Hilbert class polynomials, large prime divisors,
 supersingular primes, Frobenius, matchings}
@@ -40,14 +40,16 @@ Fix a rational number $\alpha$ that is not a singular modulus.
 On a single set of negative fundamental discriminants of relative
 density one we choose pairwise distinct prime divisors of the reduced
 numerators of $H_D(\alpha)$. Their ratios to
-$|D|(\log|D|)^{5/2}/(\log\log|D|)^4$ tend to infinity. In a dyadic
-interval of scale $X$ we allow any threshold of smaller order than
-$X(\log X)^{5/2}/(\log\log X)^3$. These bounds use recent preprints
-of Cureton and Thorner and of Frei, Sofos and Widmer on Dedekind
-zeta functions and prime splitting. They also follow independently
-under Dedekind GRH. A classical argument gives the dyadic scale
-$X(\log X)^{8/5}(\log\log X)^{6/5}$. We combine scalar Frobenius
-conditions with a fourth power of a Chebyshev polynomial.
+$|D|(\log|D|)^{5/2}/\log\log|D|$ tend to infinity. In a dyadic
+interval of scale $X$ we allow any threshold $o(X(\log X)^{5/2})$.
+These conclusions use the written results of two OpenAI preprints
+on symmetric powers of elliptic curves and Dedekind zeta functions.
+We combine complete splitting in projective division fields with
+Thorner's estimate for short intervals of Frobenius angles.
+A separate argument using Cureton and Thorner with Frei, Sofos and
+Widmer, or Dedekind GRH alone, gives the dyadic scale
+$X(\log X)^{5/2}/(\log\log X)^3$. A classical argument gives
+$X(\log X)^{8/5}(\log\log X)^{6/5}$.
 A quaternion lattice estimate bounds
 the supersingular contribution, and a summable collision estimate
 makes the choices compatible across scales.
@@ -69,7 +71,7 @@ for many different CM fields.
 
 For large $X$ put $L=\log X$, $J=\log L$ and
 \[
- H(X)=XL^{5/2}/J^3,\qquad H_0(X)=XL^{8/5}J^{6/5}.
+ H(X)=XL^{5/2},\qquad H_3(X)=XL^{5/2}/J^3,\qquad H_0(X)=XL^{8/5}J^{6/5}.
 \]
 Thresholds are nonnegative. The first estimate is useful
 without any effective equidistribution of Frobenius angles.
@@ -87,17 +89,25 @@ In particular the omission count is $o(X)$ by taking $\eps<1$.
 \end{theorem}
 
 \begin{theorem}\label{B}
-Uniformly for $0\le Y\le H(X)$, put
-$R=\max(1,Y/X)$. There is an injection satisfying \eqref{assignment}
-with omission count
+Using the written results of \cite{OASym,OADed}, uniformly for
+$0\le Y\le H(X)$, put $R=\max(1,Y/X)$. There is an injection
+satisfying \eqref{assignment} with omission count
 \begin{equation}\label{strongloss}
+ |\calF(X)\setminus\calF_0(X)|\ll_\alpha X/L+XR^{2/5}/L.
+\end{equation}
+Thus $Y=o(H(X))$ costs $o(X)$ omissions. At $Y=H(X)/J$ the
+cost is $O_\alpha(X/J^{2/5})$. For fixed $0<\eps\le5/2$,
+$Y=XL^{5/2-\eps}$ costs $O_{\alpha,\eps}(X/L^{2\eps/5})$.
+At $Y=H(X)$ the bound gives only $O_\alpha(X)$.
+
+Separately, using \cite{CT,FSW} or assuming Dedekind GRH, the
+version~3 estimate for $0\le Y\le H_3(X)$ is
+\begin{equation}\label{vthreeloss}
  |\calF(X)\setminus\calF_0(X)|
  \ll_\alpha X/L+XR^{2/5}/L+XRJ^3/L^{5/2}.
 \end{equation}
-Thus $Y=o(H(X))$ costs $o(X)$ omissions, and
-$Y=XL^{5/2}/J^4$ costs $O_\alpha(X/J)$. For fixed
-$0<\eps\le5/2$, $Y=XL^{5/2-\eps}$ costs
-$O_{\alpha,\eps}(X/L^{2\eps/5})$.
+Here $Y=o(H_3(X))$ costs $o(X)$ omissions, and
+$Y=H_3(X)/J$ costs $O_\alpha(X/J)$.
 
 The classical alternative, uniform for $0\le Y\le H_0(X)$, gives
 \[
@@ -108,14 +118,18 @@ Here $Y=o(H_0(X))$ costs $o(X)$ omissions, and
 $Y=XL^{8/5}J$ costs $O_\alpha(X/J^{1/8})$.
 \end{theorem}
 
-The stronger parts of Theorems~\ref{B} and~\ref{D} are unconditional
-consequences of the results stated in the recent preprints
-\cite{CT,FSW}. The zero-free hypothesis in \cite{FSW} is supplied
-by \cite{CT}. We use their written statements and make no claim
-of equivalence with any Lean formalization. Alternatively, GRH for
-Dedekind zeta functions alone suffices without either preprint.
-Theorems~\ref{A} and~\ref{C} and both classical alternatives use
-neither preprint and require no GRH.
+The new range uses the critical-line statements of
+\cite[Theorems 1.3 and 11.17]{OASym} for positive symmetric
+powers and \cite[Theorem 1.1]{OADed} for the zeroth power and
+complete splitting. We rely on the written preprints at the
+revision cited below. We have not independently verified their
+proofs and make no claim of equivalence with Lean formalizations
+or of exhaustive priority. The version~3 argument uses the
+zero-free region of \cite{CT} in \cite{FSW}, or independently
+classical Chebotarev under Dedekind GRH. It needs no symmetric
+power hypothesis. Theorems~\ref{A} and~\ref{C} and the classical
+alternatives in Theorems~\ref{B} and~\ref{D} require none of
+these four preprints or GRH.
 
 \subsection{Methodology and AI Assistance Disclosure}
 % BEGIN_DISCLOSURE
@@ -182,16 +196,19 @@ The defect measures only the additional loss on the retained family.
 We will also make one choice of representatives for all scales.
 
 \begin{theorem}\label{D}
-Let $X_j=2^j$ and prescribe any $Y_j=o(H(X_j))$. There exist a
+Using \cite{OASym,OADed}, let $X_j=2^j$ and prescribe any $Y_j=o(H(X_j))$. There exist a
 fixed set $\calF_\infty$ of negative fundamental discriminants of
 relative natural density one and a single injection into the primes
 satisfying $p_D\mid U_D$, $p_D>Y_j$ on $\calF_\infty\cap\calF(X_j)$
 and
 \begin{equation}\label{global}
  \lim_{\substack{|D|\to\infty\\ D\in\calF_\infty}}
- \frac{p_D(\log\log|D|)^4}{|D|(\log|D|)^{5/2}}=\infty .
+ \frac{p_D\log\log|D|}{|D|(\log|D|)^{5/2}}=\infty .
 \end{equation}
 One may also require $p_D/Y_j\to\infty$ along blocks with $Y_j>0$.
+Using \cite{CT,FSW} or assuming Dedekind GRH, the version~3
+alternative holds for $Y_j=o(H_3(X_j))$ with \eqref{global}
+replaced by $p_D(\log\log|D|)^4/(|D|(\log|D|)^{5/2})\to\infty$.
 The classical alternative has the same conclusions for
 $Y_j=o(H_0(X_j))$ with \eqref{global} replaced by
 $p_D/(|D|(\log|D|)^{8/5}\log\log|D|)\to\infty$.
@@ -1003,7 +1020,8 @@ Using \cite{CT,FSW}, uniformly for $1\le q\le3L^{5/4}$,
  \#\{p\le W:\ p\text{ good ordinary},\ q\mid v(p)\}
  \ll_\alpha W/(Lq^3).
 \end{equation}
-The same estimate follows independently from GRH for $\zeta_M$.
+The same estimate follows independently from GRH for $\zeta_M$,
+supplied in the new argument by \cite[Theorem 1.1]{OADed}.
 \end{lemma}
 \begin{proof}
 In Lemma~\ref{lines}, $d=q$ forces $b=0$ modulo $q$, so the
@@ -1039,6 +1057,10 @@ The identity class then gives error
 $O(\sqrt W\log(|\Delta_M|W^{h_q})/h_q)=O_\alpha(\sqrt W L)$.
 For $M=\Q$ the degree bound makes $q$ bounded and the elementary
 prime bound suffices. This proof needs no Artin hypothesis.
+In particular \cite[Theorem 1.1]{OADed} places every zero of
+$\zeta_K$ in $0<\Re s<1$ on $\Re s=1/2$ for every number field
+$K$. Taking $K=M_{q,q}$ gives the required input separately
+for every $q$, with the uniformity coming from \cite{TZ}.
 \end{proof}
 
 \begin{lemma}[Small divisors]\label{sieve}
@@ -1123,10 +1145,65 @@ For larger $\eta$ use the prime bound. In particular the original
 cubic estimate holds when $\eta^{-1}\ll L^{1/4}$.
 \end{proof}
 
+\begin{lemma}[Angles from symmetric powers]\label{sharpangles}
+Using \cite{OASym,OADed}, uniformly for $\eta>0$,
+\begin{equation}\label{sharpcount}
+ \#\{p\le W:\ p\text{ good},\
+ \min(\vartheta_p,\pi-\vartheta_p)\le\eta\}
+ \ll_\alpha W\eta^3/L+W^{3/4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $f$ be the weight two newform of $E$ as in
+Lemma~\ref{angles}. For $m\ge1$, write $s$ for the arithmetic
+variable and $u=s-m/2$ for the unitary variable. By
+\cite[Definitions 1.2 and 11.16]{OASym},
+$L_m(u)=L(\operatorname{Sym}^m E,u+m/2)$.
+At a good prime the unitary reciprocal roots are
+$e^{i(m-2a)\vartheta_p}$ for $0\le a\le m$. At ramified primes
+one takes the symmetric power of the normalized Weil--Deligne
+parameter before taking inertia invariants in the kernel of
+monodromy. To compare zero sets we need only equality off
+the level, which follows from modularity and the good factors
+in \cite[Section 6.1]{Th}. Indeed the ratio
+$L(u,\operatorname{Sym}^m f)/L_m(u)$ is a finite product of
+ratios of local polynomials by continuation from $\Re u>1$.
+Its numerator factors are inverse Euler factors of $L_m$.
+Their reciprocal roots have modulus at most one by the local
+description in \cite[proof of Theorem 11.17]{OASym}. Hence
+the ratio has no zeros for $\Re u>0$, and every zero of the
+newform $L$-function there must be a zero of $L_m$.
+
+By \cite[Theorems 1.3 and 11.17]{OASym} the zeros of
+$\Lambda_m(s-m/2)$ have $\Re s=(m+1)/2$. Equivalently the
+completed unitary function has all its zeros on $\Re u=1/2$.
+The possible pole term for CM curves with $4\mid m$ is absent.
+The conductor and gamma factors are regular and nonzero in the
+open unitary strip. For $m=0$ the function is $\zeta(u)$ by
+\cite[Section 6.1]{Th}, covered by \cite[Theorem 1.1]{OADed}
+with $K=\Q$.
+
+Thus the GRH assumption for every $m\ge0$ in
+\cite[Theorem 1.3]{Th} holds with these inputs. For each closed
+interval $I\subset[0,\pi]$ the prime count off the level differs
+from $\mu_{\rm ST}(I)\pi(W)$ by an error
+\[
+ \ll W^{3/4}\frac{\log(2N_E W)}{\log W}\ll_\alpha W^{3/4}.
+\]
+For $0<\eta<\pi/2$ use the two endpoint intervals of length
+$\eta$. Each has mass at most $2\eta^3/(3\pi)$ by the sine
+density. Restricting to good primes only decreases the count.
+For $\eta\ge\pi/2$ the prime bound suffices.
+\end{proof}
+
 \begin{proposition}\label{ordinarycount}
-Using \eqref{cubicsplit}, uniformly for $0\le Y\le XL^{5/2}$
-with $R=\max(1,Y/X)$,
+Let $0\le Y\le XL^{5/2}$ and $R=\max(1,Y/X)$.
+Using \cite{OASym,OADed} we have
 \begin{equation}\label{ordinarystrong}
+ P(Y)\ll_\alpha X/L+XR^{2/5}/L.
+\end{equation}
+Using \cite{CT,FSW} or assuming Dedekind GRH we have
+\begin{equation}\label{ordinarythree}
  P(Y)\ll_\alpha X/L+XR^{2/5}/L+XRJ^3/L^{5/2}.
 \end{equation}
 Independently, for $0\le Y\le H_0(X)$,
@@ -1135,7 +1212,8 @@ Independently, for $0\le Y\le H_0(X)$,
 \]
 \end{proposition}
 \begin{proof}
-For \eqref{ordinarystrong} count up to $X$ by the prime bound.
+For both scalar estimates count up to $X$ by the prime bound.
+This suffices when $Y\le X$. Otherwise $R=Y/X>1$.
 Take blocks $XU<p\le W=2XU$, starting at $U=1$ and doubling
 while $U<R$. By \eqref{index} each supporting prime has
 $v(p)\le2\sqrt{2U}\le3L^{5/4}$. Put $V=U^{3/10}$.
@@ -1148,12 +1226,21 @@ the bounds, at cost
 For $v(p)<V$ we have
 $\sin^2\vartheta_p=Nv(p)^2/(4p)\le V^2/(2U)$.
 Thus the distance to an endpoint is at most $2V/\sqrt U$.
-Lemma~\ref{angles} costs
+For \eqref{ordinarystrong}, apply \eqref{sharpcount} with
+$\eta=2V/\sqrt U$. Since $V^{-2}=(V/\sqrt U)^3=U^{-3/5}$,
+the two index ranges together cost
+$O_\alpha(XU^{2/5}/L+W^{3/4})$ per block. The angle error
+occurs once per endpoint per block, independently of $q$.
+Even for a final partial block $W\le2XR$. Geometric summation
+gives $\sum U^{2/5}\ll R^{2/5}$ and
 \[
- \ll_\alpha \frac WL\left((V/\sqrt U)^3+J^3/L^{3/2}\right).
+ \sum_{U<R} (2XU)^{3/4}\ll (XR)^{3/4}
+ \le X^{3/4}L^{15/8}=o(X/L).
 \]
-Since $V^{-2}=(V/\sqrt U)^3=U^{-3/5}$, summing the two
-geometrically increasing costs gives \eqref{ordinarystrong}.
+This proves \eqref{ordinarystrong}. For \eqref{ordinarythree}
+use \eqref{endpointcount} instead. The extra term is
+$O_\alpha(WJ^3/L^{5/2})$ per block, summing to
+$O_\alpha(XRJ^3/L^{5/2})$.
 
 For the classical estimate count up to $X\sqrt L$ by the prime
 bound. Use blocks
@@ -1177,42 +1264,48 @@ the assertion.
 \paragraph{Range of the estimates.}
 In the first argument $V=U^a$ gives powers $1-2a$ and $3a-1/2$
 of $U$ before the degree cap. Their maximum is minimized uniquely
-at $a=3/10$. The cap becomes relevant at $U\asymp L^{5/2}/J^5$.
+at $a=3/10$. Only the version~3 estimate uses the cap in
+this balance. It becomes relevant at $U\asymp L^{5/2}/J^5$.
 In fact to make the middle exponential in the stated Thorner
 bound save a fixed power of $L$ at $j=4m$ one needs
 $m^2\log(2N_E m)\ll L/J$, hence $m\ll\sqrt L/J$
-(split at $m=L^{1/4}$). At $Y=H(X)$ the second term in
-\eqref{ordinarystrong} is $X/J^{6/5}$ but the third is $X$.
-Thus this use of the individual estimates does not give a
-little-oh conclusion at that endpoint. This is no assertion
-of optimality for the primes themselves.
+(split at $m=L^{1/4}$). At $Y=H_3(X)$ the second term in
+\eqref{ordinarythree} is $X/J^{6/5}$ but the third is $X$.
+In \eqref{ordinarystrong} the second term reaches $X$ only
+at $Y=H(X)$. Neither estimate establishes a density-one result
+at its own endpoint. We make no assertion of optimality.
 
 \begin{proof}[Proof of Theorem~\ref{B}]
-Take $\theta=6/5$, so $H_0(X)<H(X)<Z$ eventually.
-The error in Lemma~\ref{shallow} is $o(X/L)$, so
-\eqref{ordinarystrong} gives
-\eqref{strongloss}. For $Y\le H(X)$ the middle term of
-\eqref{strongloss} is at most $X/J^{6/5}$ and the last is
-$X\max(X,Y)/H(X)$, equal to $X/J$ at $Y=H(X)/J$.
-For $Y=XL^{5/2-\eps}$ with
-$0<\eps\le5/2$ the middle term is $X/L^{2\eps/5}$ and
-the last is $XJ^3/L^\eps=o(X/L^{2\eps/5})$.
-For the classical alternative use the second estimate of
-Proposition~\ref{ordinarycount}, whose threshold term equals
-$X(Y/H_0(X))^{5/8}$.
+Take $\theta=6/5$, so $H_0(X)<H_3(X)<H(X)<Z$ eventually.
+Lemma~\ref{shallow} includes the Hall loss $O_\alpha(X^{9/10}L^{1/8})$
+and adds only $O_\alpha(XJ/L^{9/8})=o(X/L)$ to $P(Y)$.
+Thus Proposition~\ref{ordinarycount} gives all three bounds.
+In \eqref{strongloss} the second term equals
+$X(\max(X,Y)/H(X))^{2/5}$. This gives the little-oh assertion
+even for $Y=0$, and substituting $H(X)/J$ or $XL^{5/2-\eps}$
+gives the stated rates, including $\eps=5/2$.
+In \eqref{vthreeloss} the second term is at most $X/J^{6/5}$
+and the last is $X\max(X,Y)/H_3(X)$, equal to $X/J$ at
+$Y=H_3(X)/J$. At the same fixed powers of $L$ the last term
+is $XJ^3/L^\eps=o(X/L^{2\eps/5})$.
+The classical threshold term equals $X(Y/H_0(X))^{5/8}$.
 \end{proof}
 
 \section{One injection across scales}\label{scales}
 \begin{proof}[Proof of Theorem~\ref{D}]
-Write $H_*=H$ or $H_*=H_0$ according to the assertion being proved.
-With $J_j=\log\log X_j$, increase the prescribed threshold to
+Let $H_*$ be $H$, $H_3$ or $H_0$ according to the assertion.
+Write $H_j=H_*(X_j)$ and $J_j=\log\log X_j$. In the first
+two cases increase the prescribed threshold for large $j$ to
 \[
- \widehat Y_j=\max\{\sqrt{Y_j H_*(X_j)},H_*(X_j)/\sqrt{J_j}\}
- =o(H_*(X_j)).
+ \widehat Y_j=\max\{\sqrt{Y_j H_j},H_j/\sqrt{J_j}\}=o(H_j).
 \]
 For the classical assertion use $J_j^{1/10}$ in place of
-$\sqrt{J_j}$. In either case $\widehat Y_j\ge Y_j$ eventually
-and $\widehat Y_j/Y_j\to\infty$ when restricted to positive $Y_j$.
+$\sqrt{J_j}$. In all cases the two entries divided by $H_j$
+tend to zero. Eventually $\widehat Y_j\ge Y_j$, even when
+$Y_j=0$, and on positive thresholds
+$\widehat Y_j/Y_j\ge\sqrt{H_j/Y_j}\to\infty$.
+Also $\widehat Y_j\le H_j\le X_j(\log X_j)^{5/2}<(2X_j)^{6/5}$
+eventually, so every retained edge clears this threshold.
 Discard finitely many initial blocks. In each remaining block
 use $\calG(\widehat Y_j,(2X_j)^{6/5})$
 and $k=1$, writing $s(A)=\sqrt{\log A}$ for the
@@ -1223,7 +1316,10 @@ Indeed $(2X_j)^{6/5}\le X_j^{5/4}$ eventually, so monotonicity
 and Proposition~\ref{budget} at $5/4$ give the needed aggregate.
 By \eqref{loss} with $k=1$ and the corresponding estimate of
 Proposition~\ref{ordinarycount} we lose only $o(X_j)$ members
-per block. We make choices before any Hall deletions.
+per block. Indeed $X_j/\sqrt{\log X_j}=o(X_j)$ and the
+ordinary count is $o(X_j)$ by the corresponding little-oh
+calculation in the proof of Theorem~\ref{B}. We make choices
+before any Hall deletions.
 
 Call an edge strong if it is ordinary, or if it is supersingular
 and either $p>N^3$ or some root has depth at least $2\log p$.
@@ -1292,7 +1388,9 @@ injection. The losses up to any bound $B$ are $o(B)$ by summing
 the block bounds through the block containing $B$, even if
 incomplete. The family has size $\gg B$ up to $B$. For
 $X_j<N\le2X_j$ the ratio in \eqref{global} is
-$\gg J_j^{1/2}$ by the second entry in the maximum.
+$\gg J_j^{1/2}$ by the second entry in the maximum, since
+$\log N\sim\log X_j$ and $\log\log N\sim J_j$ uniformly.
+For version~3 the gain is likewise $\gg J_j^{4-3-1/2}$.
 In the classical case the corresponding ratio is
 $\gg J_j^{1/5-1/10}$. The first entry gives the additional
 assertion for positive thresholds.
@@ -1307,7 +1405,8 @@ Proposition~\ref{budget} uses only the effective upper half of
 \eqref{sizebounds}. Keeping $\mathcal L$ excluded makes the
 moment argument effective. The adelic index may be bounded
 effectively by \cite[Theorem 1.1]{Lom}, and the prime estimates
-in \cite{TZ,Th} are effective. In the stronger argument
+in \cite{TZ,Th} are effective. The new route uses the two
+critical-line statements only as zero locations. In version~3
 \cite[Theorem 1.1]{FSW} gives an effective absolute constant
 and \cite[Theorem 1.1]{CT} supplies a numerical exponent.
 For arbitrarily prescribed $Y$ or
@@ -1349,8 +1448,10 @@ the cutoff inequalities and deliberately altered inputs.
 It enumerates stabilizers for $q\le24$ and all $d\mid q$, checks
 the ratio map and its fibers, verifies the fourth-power polynomial
 identities through $m=12$ and tests the scalar indices, the
-degree cap, both threshold calculations and the collision
-exponents in exact rational arithmetic.
+degree cap, all three scales, the summed angle error, threshold
+inflation, Hall losses and collision exponents in exact rational
+arithmetic. Small graphs test Hall deficiency, strict cutoffs and
+deletion of repeated choices within and across blocks.
 
 \begin{thebibliography}{99}
 
@@ -1435,6 +1536,17 @@ elliptic curves over number fields}, Algebra Number Theory
 \bibitem{Neu}
 J. Neukirch, \emph{Algebraic Number Theory}, translated by
 N. Schappacher, Grundlehren Math. Wiss. \textbf{322}, Springer, 1999.
+
+\bibitem{OADed}
+OpenAI, \emph{The extended Riemann hypothesis for Dedekind zeta
+functions}, OpenAI Math Release preprint, December 11, 2026,
+\href{https://raw.githubusercontent.com/openai/math/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex}{written source at revision 25d68c0}.
+
+\bibitem{OASym}
+OpenAI, \emph{The Riemann hypothesis for elliptic curves over
+$\mathbb Q$ and their symmetric powers}, OpenAI Math Release
+preprint, December 19, 2026,
+\href{https://raw.githubusercontent.com/openai/math/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/build/main.tex}{written source at revision 25d68c0}.
 
 \bibitem{sep}
 omoriray, \emph{Uniform $p$-adic Separation of Singular Moduli,

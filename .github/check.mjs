@@ -8,9 +8,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Distinct Large Prime Divisors of Hilbert Class Polynomial Values';
-const version = '3.0.0';
-const date = 'December 30, 2026';
-const isoDate = '2026-12-30';
+const version = '4.0.0';
+const date = 'December 31, 2026';
+const isoDate = '2026-12-31';
+const revision = '25d68c071b4859f800ddbe07a3d51f37830104d2';
 const author = 'omoriray';
 
 function checkTree(dir) {
@@ -53,7 +54,7 @@ function checkShallow(proof) {
 
 function checkPaper(path) {
   const src = read(path);
-  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github/i, 'Infrastructure in ' + path);
+  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github\b/i, 'Infrastructure in ' + path);
   const tex = src.replaceAll('\r\n', '\n').replace(/(?<!\\)%.*/g, '');
   assert.doesNotMatch(tex, /\\tag\b|\\numberwithin\{equation\}|\\setcounter\{equation\}/);
   const matches = pattern => Array.from(tex.matchAll(pattern), m => m[1]);
@@ -73,10 +74,11 @@ function checkPaper(path) {
   for (const label of ['assignment', 'aggregate', 'defect', 'ordinary', 'layers', 'comm',
     'forms', 'branch', 'filtration', 'load', 'two', 'budget', 'moment', 'weight', 'balance',
     'lines', 'different', 'split', 'sieve', 'angles', 'ordinarycount', 'chance', 'global',
-    'shallow', 'scalar', 'cubicsplit', 'ordinarystrong', 'strongloss']) {
+    'shallow', 'scalar', 'cubicsplit', 'ordinarystrong', 'strongloss', 'sharpangles', 'sharpcount',
+    'ordinarythree', 'vthreeloss']) {
     assert(labels.includes(label), 'Missing result ' + label + ' in ' + path);
   }
-  for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall', 'CT', 'FSW']) {
+  for (const key of ['sep', 'avg', 'Elk', 'GS', 'HMS', 'Hab', 'BHK', 'Ser', 'Th', 'TZ', 'Hall', 'CT', 'FSW', 'OASym', 'OADed']) {
     assert(cites.includes(key), 'Missing reference ' + key + ' in ' + path);
   }
   assert.match(tex, /\\subjclass\[2020\]\{Primary 11G15,/);
@@ -94,7 +96,24 @@ function checkPaper(path) {
   for (const [term, mutant] of shallowParameters) {
     assert.throws(() => checkShallow(shallow.replace(term, mutant)), {message: 'Missing ' + term});
   }
-  const statements = [String.raw`H(X)=XL^{5/2}/J^3`,
+  const endpoint = [
+    ['H(X)=XL^{5/2},', 'H(X)=XL^{5/2}/J^3,'],
+    ['u=s-m/2', 'u=s+m/2'],
+    ['W\\eta^3/L+W^{3/4}', 'W\\eta^2/L+W^{3/4}'],
+    ['X^{3/4}L^{15/8}=o(X/L)', 'X^{3/4}L^{5/2}=o(X/L)'],
+    ['\\frac{p_D\\log\\log|D|}{|D|(\\log|D|)^{5/2}}', 'p_D/|D|'],
+    ['\\max\\{\\sqrt{Y_j H_j},H_j/\\sqrt{J_j}\\}=o(H_j)', '\\sqrt{Y_j H_j}=o(H_j)'],
+    ['Y=H(X)$ the bound gives only $O_\\alpha(X)$', 'Y=H(X)$ the bound gives $o(X)$']
+  ];
+  for (const [term, mutant] of endpoint) {
+    const verify = source => assert(source.includes(term), 'Missing ' + term);
+    verify(tex);
+    assert.throws(() => verify(tex.replace(term, mutant)), {message: 'Missing ' + term});
+  }
+  assert.equal(tex.split(revision).length, 3);
+  const statements = ['H_3(X)=XL^{5/2}/J^3', 'X/J^{2/5}',
+    '\\cite[Theorems 1.3 and 11.17]{OASym}', '\\cite[Theorem 1.1]{OADed}',
+    '\\cite[Theorem 1.3]{Th}', 'For $m=0$ the function is $\\zeta(u)$',
     String.raw`P(Y)+O_\alpha(XJ/L^{9/8})`,
     String.raw`X/L^{2\eps/5}`, String.raw`p_D(\log\log|D|)^4`,
     String.raw`q\le3L^{5/4}`, String.raw`W^{31/32}L`, String.raw`W/(Lq^3)`,
@@ -102,15 +121,22 @@ function checkPaper(path) {
     String.raw`\cite[Theorem 1.1]{CT}`, String.raw`\cite[Theorem 1.1]{FSW}`,
     String.raw`\cite[(1.3)]{TZ}`, String.raw`\cite[Proposition 2.1]{Th}`];
   for (const statement of statements) assert(tex.includes(statement), 'Missing ' + statement);
-  assert.equal(tex.split('X/L+XR^{2/5}/L+XRJ^3/L^{5/2}').length, 3,
-    'Theorem B and the ordinary prime estimate must agree');
+  for (const [loss, count, formula] of [
+    ['strongloss', 'ordinarystrong', 'X/L+XR^{2/5}/L.'],
+    ['vthreeloss', 'ordinarythree', 'X/L+XR^{2/5}/L+XRJ^3/L^{5/2}.']
+  ]) {
+    for (const label of [loss, count]) {
+      const equation = tex.split('\\label{' + label + '}')[1].split('\\end{equation}')[0];
+      assert(equation.trim().endsWith('\\ll_\\alpha ' + formula), 'Incorrect bound in ' + label);
+    }
+  }
   assert.match(tex, /Y=XL\^\{8\/5\}J/);
   assert.match(tex, /V=U\^\{3\/8\}J\^\{-1\/4\}/);
   assert.match(tex, /\\usepackage\[[^\]]*\bhypertexnames=false\b[^\]]*\]\{hyperref\}/);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles, [title]);
-  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
+  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ' candidate)']);
   assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
   assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
   const pdf = path.replace(/\.tex$/, '.pdf');
@@ -166,20 +192,26 @@ assert(readme[2].includes('https://doi.org/10.5281/zenodo.25656611'));
 assert(readme[2].includes('https://doi.org/10.5281/zenodo.25683084'));
 assert(readme.some(line => line.includes('OpenAI Codex')));
 for (const statement of ['2610.00200v2', '2610.18491v2', 'Dedekind GRH',
-  'H(X)=XL^{5/2}/J^3', 'H_0(X)=XL^{8/5}J^{6/5}', 'XR^{2/5}/L+XRJ^3/L^{5/2}']) {
+  revision, 'H(X)=XL^{5/2}', 'W\\eta^3/L+W^{3/4}', 'X^{3/4}L^{15/8}',
+  'H_3(X)=XL^{5/2}/J^3', 'H_0(X)=XL^{8/5}J^{6/5}', 'XR^{2/5}/L+XRJ^3/L^{5/2}']) {
   assert(main.source.includes(statement) && readme.some(line => line.includes(statement)),
     'Check manuscript and README for ' + statement);
 }
-assert.equal(readme[4], 'Version ' + version + ', ' + date + '.');
+assert.equal(readme[4], 'Version ' + version + ' candidate, ' + date + '. **Pending independent review.**');
 assert.equal(readme[6], '**Sole responsible author** ' + author);
+assert(readme[8].includes('published baseline is v3.0.0'));
 assert(readme[8].includes('https://doi.org/10.5281/zenodo.25741736'));
 const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
 assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
 assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);
 assert.deepEqual(cff.match(/^date-released:.*$/gm), ['date-released: "' + isoDate + '"']);
-assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Preprint v' + version + ', ' + date + '."']);
+assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Preprint v' + version + ' candidate, ' + date + '. Pending independent review."']);
 assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
   ['authors:\n  - family-names: "' + author + '"\n', '  authors:\n    - family-names: "' + author + '"\n']);
+const abstract = /^abstract: "(.+)"$/m.exec(cff)[1];
+assert(metadata.description.startsWith('Candidate pending independent review. ' + abstract));
+for (const term of ['X R^(2/5)/log X', 'p_D log log N/', 'December 19 and December 11',
+  'Dedekind GRH', '8/5']) assert(abstract.includes(term), 'Missing metadata term ' + term);
 console.log('ASCII, metadata and edition sync passed');
 
 assert.match(metadata.description, /OpenAI Codex.*Section 1\.1/);

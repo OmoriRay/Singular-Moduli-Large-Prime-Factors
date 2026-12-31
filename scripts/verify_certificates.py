@@ -610,6 +610,109 @@ def strong_exponents(degree, sigma, u, cap_l, cap_j, threshold_l, threshold_j, g
         check(1+3*cap_l-(threshold_l-eps) > rate, "cap term absorbs log powers")
 
 
+def v4_exponents(shift, degree, angle, u, error, height, loglog, inflation, target):
+    for m in (1, 2, 4, 17):
+        check(F(m+1, 2)-m*shift == F(1, 2), "unitary center")
+    check(height/2 == F(5, 4) and 2*2*2 < 3**2, "last block index bound")
+    check(degree == angle == 3 and error == F(3, 4), "scalar and interval inputs")
+    check(0 < error < 1 and error*height == F(15, 8), "summed angle error")
+    check(2+degree*height/2 == F(23, 4), "relative square-root error log power")
+    tail = 1-(degree-1)*u
+    check(tail == 1+angle*(u-F(1, 2)) == F(2, 5), "index split")
+    check((height*tail-1, loglog*tail) == (0, 0), "order X at equality")
+    for eps in (0, F(1, 100), 1, F(249, 100), height, height+1):
+        rate = 1-max(0, height-eps)*tail
+        check(rate == min(1, eps*F(2, 5)), "R floor and fixed powers")
+    for loss in (1, 3, 4):
+        check((loglog-loss)*tail == -F(2*loss, 5), "log-log savings")
+    check(inflation == F(1, 2) and target == -1, "inflation and global scale")
+    check(loglog-inflation-target == F(1, 2), "divergent global ratio")
+    check(F(6, 5)-F(1, 10)-1 == F(1, 10), "classical global gain")
+
+
+def threshold_tests():
+    # Model L and J as formal scale parameters. Choose perfect powers so
+    # all boundary comparisons, including partial dyadic blocks, are exact.
+    height = 2**25  # L^(5/2) at L = 2^10
+    for y in (0, F(1, 2), 1, F(3, 2), 2, 3, height-1, height):
+        r = max(1, y)
+        blocks = [2**i for i in range(25) if 2**i < r]
+        check((not blocks) == (y <= 1), "empty block range")
+        if blocks:
+            check(blocks[-1] < y <= 2*blocks[-1] <= 2*height, "partial last block")
+        check((F(r, height)**2 == 1) == (y == height), "fifth power at boundary")
+    # Squared ratios to H_j avoid approximating radicals. Alternate zero,
+    # very small and slowly decreasing prescribed thresholds.
+    for j in (4, 16, 256):
+        for y in (F(0), F(1, j**2), F(1, j), F(1, isqrt(j))):
+            raised2 = max(y, F(1, j))
+            check(y*y < raised2 < 1 and raised2*j*j >= j, "inflated threshold")
+            if y:
+                check(raised2/(y*y) >= 1/y, "gain on positive thresholds")
+
+
+def hall_test(graph, size):
+    vertices = list(graph)
+    defect = 0
+    for mask in range(1 << len(vertices)):
+        neighbors = {p for i, d in enumerate(vertices) if mask >> i & 1 for p in graph[d]}
+        defect = max(defect, mask.bit_count()-len(neighbors))
+    check(size+defect == len(vertices), "Hall deficiency")
+
+
+def collision_exponents(theta, hall, weak, strong, total):
+    check(theta == F(6, 5) < F(5, 4), "block cutoff and aggregate")
+    check(hall == F(3, 2)-theta/2 == F(9, 10), "Hall power")
+    terms = (-theta/6, (1-theta)/2, 1-theta)
+    check(weak == max(terms) == -F(1, 10), "weak prime load")
+    check(3*theta > 2 and strong == F(1, 3-1), "deep and large pairs")
+    check(total == max(strong, 1+weak) == F(9, 10) < 1, "summable normalized loss")
+
+
+def collision_test(choices, expected):
+    # For a fixed outcome, compare all pairs with first-occurrence deletion.
+    pairs = Counter()
+    losses = Counter()
+    seen = set()
+    for i, (block, p) in enumerate(choices):
+        for _, q in choices[:i]:
+            if p == q:
+                pairs[block] += 1
+        if p in seen:
+            losses[block] += 1
+        seen.add(p)
+    check(all(losses[b] <= pairs[b] for b in losses), "first occurrences")
+    check((pairs, losses) == expected, "block collision counts")
+
+
+def graph_boundaries():
+    primes = (2, 3, 5)
+    for bits in range(1 << 9):
+        graph = {i: [p for j, p in enumerate(primes) if bits >> (3*i+j) & 1]
+                 for i in range(3)}
+        hall_test(graph, maximum_size(graph))
+    reject("Hall", hall_test, {1: [2], 2: [2]}, 2)
+    for y, size in [(0, 3), (2, 2), (3, 1), (5, 0), (6, 0)]:
+        graph = {i: [p for p in primes if p > y] for i in range(3)}
+        check(maximum_size(graph) == size, "strict threshold")
+    triple = [(1, 5), (2, 5), (2, 5)]
+    collision_test(triple, ({2: 3}, {2: 2}))
+    reject("collisions", collision_test, triple, ({2: 2}, {2: 2}))
+    # A point mass models a deterministic choice. The second distribution
+    # models a weak choice of two edges with exact weights 1:2.
+    strong = {5: F(1)}
+    weak = {5: F(1, 3), 7: F(2, 3)}
+    for earlier, later in product((strong, weak), repeat=2):
+        for block in (1, 2):
+            expectation = 0
+            for p, q in product(earlier, later):
+                hits = {block: 1} if p == q else {}
+                collision_test([(1, p), (block, q)], (hits, hits))
+                expectation += earlier[p]*later[q]*(p == q)
+            check(expectation == sum(w*later.get(p, 0) for p, w in earlier.items()),
+                  "ordered independent choices")
+
+
 def main():
     polys = {D: hilbert(D) for D in range(-3, -72, -1) if fundamental(D)}
     check(len(polys) == 24 and {len(H)-1 for H in polys.values()} ==
@@ -638,9 +741,14 @@ def main():
     chebyshev_tests()
     classical = [F(3, 8), -F(1, 4), F(8, 5), F(6, 5), F(9, 10)]
     strong = [3, F(1, 32), F(3, 10), F(1, 2), -1, F(5, 2), -3, -4]
+    v4 = [F(1, 2), 3, 3, F(3, 10), F(3, 4), F(5, 2), 0, F(1, 2), -1]
+    collision = [F(6, 5), F(9, 10), -F(1, 10), F(1, 2), F(9, 10)]
+    threshold_tests()
+    graph_boundaries()
     shallow = [7, 9, F(1, 8), F(3, 4)]
     for test, exponents in [(endpoint_exponents, classical), (shallow_exponents, shallow),
-                            (strong_exponents, strong)]:
+                            (strong_exponents, strong), (v4_exponents, v4),
+                            (collision_exponents, collision)]:
         test(*exponents)
         for i in range(len(exponents)):
             altered = exponents.copy()
