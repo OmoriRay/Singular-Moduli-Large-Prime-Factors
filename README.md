@@ -2,11 +2,11 @@
 
 Companion preprints [Paper 5](https://doi.org/10.5281/zenodo.25656611) and [Paper 11](https://doi.org/10.5281/zenodo.25683084) provide context. Neither is used as a proof input.
 
-Version 4.0.0 candidate, December 31, 2026. **Pending independent review.**
+Version 4.0.0, December 31, 2026.
 
 **Sole responsible author** omoriray
 
-The published baseline is v3.0.0 at `8873c29`. The [concept DOI for published versions](https://doi.org/10.5281/zenodo.25741736) does not identify this candidate.
+[Concept DOI for all versions](https://doi.org/10.5281/zenodo.25741736). The previous release was v3.0.0 at `8873c29`.
 
 [Preprint](paper/main.pdf) | [Submission](paper/tlms-submission.pdf) | [Source](paper/main.tex) | [Certificates](scripts/verify_certificates.py)
 

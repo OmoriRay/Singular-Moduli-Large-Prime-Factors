@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Candidate pending independent review. The date below is the candidate date."
+message: "Please cite this preprint using the metadata below."
 title: "Distinct Large Prime Divisors of Hilbert Class Polynomial Values"
 authors:
   - family-names: "omoriray"
@@ -25,4 +25,4 @@ preferred-citation:
     - family-names: "omoriray"
   year: 2026
   month: 12
-  notes: "Preprint v4.0.0 candidate, December 31, 2026. Pending independent review."
+  notes: "Preprint v4.0.0, December 31, 2026."

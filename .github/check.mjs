@@ -96,6 +96,12 @@ function checkPaper(path) {
   for (const [term, mutant] of shallowParameters) {
     assert.throws(() => checkShallow(shallow.replace(term, mutant)), {message: 'Missing ' + term});
   }
+  const sharp = tex.split('\\label{sharpangles}')[1].split('\\end{proof}')[0];
+  const identity = '$L_m(u)=L(\\operatorname{Sym}^m E,u+m/2)$';
+  const checkShift = proof => assert(proof.includes(identity), 'Incorrect symmetric-power shift');
+  checkShift(sharp);
+  assert.throws(() => checkShift(sharp.replace('E,u+m/2', 'E,u-m/2')),
+    {message: 'Incorrect symmetric-power shift'});
   const endpoint = [
     ['H(X)=XL^{5/2},', 'H(X)=XL^{5/2}/J^3,'],
     ['u=s-m/2', 'u=s+m/2'],
@@ -136,7 +142,7 @@ function checkPaper(path) {
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles, [title]);
-  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ' candidate)']);
+  assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
   assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
   assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
   const pdf = path.replace(/\.tex$/, '.pdf');
@@ -197,19 +203,19 @@ for (const statement of ['2610.00200v2', '2610.18491v2', 'Dedekind GRH',
   assert(main.source.includes(statement) && readme.some(line => line.includes(statement)),
     'Check manuscript and README for ' + statement);
 }
-assert.equal(readme[4], 'Version ' + version + ' candidate, ' + date + '. **Pending independent review.**');
+assert.equal(readme[4], 'Version ' + version + ', ' + date + '.');
 assert.equal(readme[6], '**Sole responsible author** ' + author);
-assert(readme[8].includes('published baseline is v3.0.0'));
+assert(readme[8].includes('previous release was v3.0.0'));
 assert(readme[8].includes('https://doi.org/10.5281/zenodo.25741736'));
 const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
 assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
 assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);
 assert.deepEqual(cff.match(/^date-released:.*$/gm), ['date-released: "' + isoDate + '"']);
-assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Preprint v' + version + ' candidate, ' + date + '. Pending independent review."']);
+assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Preprint v' + version + ', ' + date + '."']);
 assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
   ['authors:\n  - family-names: "' + author + '"\n', '  authors:\n    - family-names: "' + author + '"\n']);
 const abstract = /^abstract: "(.+)"$/m.exec(cff)[1];
-assert(metadata.description.startsWith('Candidate pending independent review. ' + abstract));
+assert(metadata.description.startsWith(abstract));
 for (const term of ['X R^(2/5)/log X', 'p_D log log N/', 'December 19 and December 11',
   'Dedekind GRH', '8/5']) assert(abstract.includes(term), 'Missing metadata term ' + term);
 console.log('ASCII, metadata and edition sync passed');
